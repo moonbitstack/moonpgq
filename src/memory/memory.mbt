@@ -40,6 +40,7 @@ pub struct Store {
   mut next_vertex_id : Int64
   mut next_edge_id : Int64
   multi_valued : Bool
+  meta_props : Map[String, Array[(String, @pgq.Value)]]
 }
 
 ///|
@@ -71,6 +72,7 @@ pub fn Store::open(
     next_vertex_id: 1L,
     next_edge_id: 1L,
     multi_valued,
+    meta_props: Map([]),
   }
 }
 
@@ -501,6 +503,120 @@ fn put_entry(
 }
 
 ///|
+fn drop_entry(
+  properties : Array[(String, Array[@pgq.Value])],
+  key : String,
+) -> Array[(String, Array[@pgq.Value])] {
+  properties.filter(fn(entry) { entry.0 != key })
+}
+
+///|
+pub impl @pgq.Graph for Store with fn drop_property(self, element, key) {
+  match element {
+    @pgq.Vertex(vertex) =>
+      match self.vertex_slots.get(id_key(vertex.id())) {
+        Some(slot) =>
+          match self.vertices.get(slot) {
+            Some(Some(record)) => {
+              let updated : VertexRecord = {
+                id: record.id,
+                label: record.label,
+                properties: drop_entry(record.properties, key),
+              }
+              self.vertices[slot] = Some(updated)
+            }
+            _ => ()
+          }
+        None => ()
+      }
+    @pgq.Edge(edge) =>
+      match self.edge_slots.get(id_key(edge.id())) {
+        Some(slot) =>
+          match self.edges.get(slot) {
+            Some(Some(record)) => {
+              let updated : EdgeRecord = {
+                id: record.id,
+                label: record.label,
+                out_v: record.out_v,
+                in_v: record.in_v,
+                properties: drop_entry(record.properties, key),
+              }
+              self.edges[slot] = Some(updated)
+            }
+            _ => ()
+          }
+        None => ()
+      }
+  }
+}
+
+///|
+pub impl @pgq.Graph for Store with fn put_property_cardinality(
+  self,
+  element,
+  key,
+  value,
+  card,
+) {
+  match card {
+    @pgq.Cardinality::Single =>
+      @pgq.Graph::put_property(self, element, key, value)
+    @pgq.Cardinality::List =>
+      @pgq.Graph::append_property(self, element, key, value)
+    @pgq.Cardinality::Set => {
+      let existing = match element {
+        @pgq.Vertex(v) =>
+          @pgq.find_property(@pgq.Graph::vertex_properties(self, v.id()), key).unwrap_or([],
+          )
+        @pgq.Edge(e) =>
+          @pgq.find_property(@pgq.Graph::edge_properties(self, e.id()), key).unwrap_or([],
+          )
+      }
+      let target_txt = value.to_text()
+      if !existing.any(fn(item) { item.to_text() == target_txt }) {
+        @pgq.Graph::append_property(self, element, key, value)
+      }
+    }
+  }
+}
+
+///|
+pub fn Store::put_meta_property(
+  self : Store,
+  vertex_id : @pgq.Value,
+  prop_key : String,
+  meta_key : String,
+  val : @pgq.Value,
+) -> Unit {
+  let mk = id_key(vertex_id) + "#" + prop_key
+  let existing = self.meta_props.get(mk).unwrap_or([])
+  let out : Array[(String, @pgq.Value)] = []
+  let mut replaced = false
+  for entry in existing {
+    if entry.0 == meta_key {
+      out.push((meta_key, val))
+      replaced = true
+    } else {
+      out.push(entry)
+    }
+  }
+  if !replaced {
+    out.push((meta_key, val))
+  }
+  self.meta_props[mk] = out
+}
+
+///|
+pub fn Store::meta_properties(
+  self : Store,
+  vertex_id : @pgq.Value,
+  prop_key : String,
+) -> Array[(String, @pgq.Value)] {
+  let mk = id_key(vertex_id) + "#" + prop_key
+  self.meta_props.get(mk).unwrap_or([])
+}
+
+///|
 pub impl @pgq.Graph for Store with fn drop_vertex(self, id) {
   match self.slot_of_vertex(id) {
     None => ()
@@ -564,6 +680,7 @@ pub impl @pgq.Graph for Store with fn clear(self) {
   self.vertex_slots.clear()
   self.edge_slots.clear()
   self.slot_to_dense.clear()
+  self.meta_props.clear()
 }
 
 ///|
@@ -643,6 +760,8 @@ pub extend Store with @pgq.Graph::{
   add_edge,
   put_property,
   append_property,
+  drop_property,
+  put_property_cardinality,
   drop_vertex,
   drop_edge,
   clear,

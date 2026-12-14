@@ -115,3 +115,47 @@ test "assigned ids do not collide with explicit ones" {
   let second = @pgq.Graph::add_vertex(store, "person", None)
   assert_true(!second.id().equals(@pgq.Value::Int(1L)))
 }
+
+///|
+test "property cardinality set/list/single and meta properties" {
+  let store = @memory.Store::open()
+  let v = store.add(@pgq.Value::Text("v1"), "person", [])
+  let elem = @pgq.Element::Vertex(v)
+  store.put_property_cardinality(
+    elem,
+    "tag",
+    @pgq.Value::Text("a"),
+    @pgq.Cardinality::Set,
+  )
+  store.put_property_cardinality(
+    elem,
+    "tag",
+    @pgq.Value::Text("a"),
+    @pgq.Cardinality::Set,
+  )
+  store.put_property_cardinality(
+    elem,
+    "tag",
+    @pgq.Value::Text("b"),
+    @pgq.Cardinality::Set,
+  )
+  assert_eq(v.values("tag").length(), 2)
+
+  store.put_property_cardinality(
+    elem,
+    "tag",
+    @pgq.Value::Text("only"),
+    @pgq.Cardinality::Single,
+  )
+  assert_eq(v.values("tag").length(), 1)
+  assert_eq(v.values("tag")[0].to_text(), "only")
+
+  store.put_meta_property(v.id(), "tag", "source", @pgq.Value::Text("sensor-1"))
+  let metas = store.meta_properties(v.id(), "tag")
+  assert_eq(metas.length(), 1)
+  assert_eq(metas[0].0, "source")
+  assert_eq(metas[0].1.to_text(), "sensor-1")
+
+  store.drop_property(elem, "tag")
+  assert_eq(v.values("tag").length(), 0)
+}

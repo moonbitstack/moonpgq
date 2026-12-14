@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpgq/laws"
+
+// Values
+pub fn law_detach_delete_edges(Int32, Int32, Int32) -> Bool
+
+pub fn law_graph_counts_nonneg(Int32, Int32) -> Bool
+
+pub fn law_projection_nodes_bounded(Int32, Int32) -> Bool
+
+pub fn law_shortest_path_hops_nonneg(Int32) -> Bool
+
+pub fn law_single_cardinality_len(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

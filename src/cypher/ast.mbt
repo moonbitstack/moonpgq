@@ -78,6 +78,10 @@ pub(all) enum Clause {
   Unwind(Expr, String)
   Return(Array[Item], Bool, Array[SortItem], Expr?, Expr?)
   Create(Array[PatternPart])
+  Merge(Array[PatternPart])
+  Set(Array[(String, String, Expr)])
+  Delete(Array[Expr], Bool)
+  Remove(Array[(String, String)])
 }
 
 ///|

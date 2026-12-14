@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpgq/proj"
+
+import {
+  "moonbitstack/moongraph",
+  "moonbitstack/moonpgq",
+}
+
+// Values
+pub fn pagerank(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], damping? : Double, iterations? : Int32) -> Array[(@moonpgq.Value, Double)]
+
+pub fn project(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Projection
+
+pub fn shortest_path(&@moonpgq.Graph, @moonpgq.Value, @moonpgq.Value, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Array[@moonpgq.Value]?
+
+pub fn to_graphson(&@moonpgq.Graph) -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct Projection {
+  graph : @moongraph.Graph[@moonpgq.Value, String]
+  vertex_ids : Array[@moonpgq.Value]
+  id_to_node : Map[String, Int32]
+}
+
+// Type aliases
+
+// Traits

@@ -57,6 +57,63 @@ pub fn parse(text : StringView) -> Query raise @pgq.Refused {
       clauses.push(Clause::Create(parse_pattern(lexer)))
       continue
     }
+    if lexer.eat_word("merge") {
+      clauses.push(Clause::Merge(parse_pattern(lexer)))
+      continue
+    }
+    if lexer.eat_word("set") {
+      let items : Array[(String, String, Expr)] = []
+      while true {
+        let var_name = lexer.take_word("a variable")
+        lexer.expect_symbol(".")
+        let prop_key = lexer.take_word("a property name")
+        lexer.expect_symbol("=")
+        let val_expr = parse_expr(lexer)
+        items.push((var_name, prop_key, val_expr))
+        if !lexer.eat_symbol(",") {
+          break
+        }
+      }
+      clauses.push(Clause::Set(items))
+      continue
+    }
+    if lexer.eat_word("detach") {
+      lexer.expect_word("delete")
+      let exprs : Array[Expr] = []
+      while true {
+        exprs.push(parse_expr(lexer))
+        if !lexer.eat_symbol(",") {
+          break
+        }
+      }
+      clauses.push(Clause::Delete(exprs, true))
+      continue
+    }
+    if lexer.eat_word("delete") {
+      let exprs : Array[Expr] = []
+      while true {
+        exprs.push(parse_expr(lexer))
+        if !lexer.eat_symbol(",") {
+          break
+        }
+      }
+      clauses.push(Clause::Delete(exprs, false))
+      continue
+    }
+    if lexer.eat_word("remove") {
+      let items : Array[(String, String)] = []
+      while true {
+        let var_name = lexer.take_word("a variable")
+        lexer.expect_symbol(".")
+        let prop_key = lexer.take_word("a property name")
+        items.push((var_name, prop_key))
+        if !lexer.eat_symbol(",") {
+          break
+        }
+      }
+      clauses.push(Clause::Remove(items))
+      continue
+    }
     raise lexer.fail("a clause")
   }
   { clauses, }

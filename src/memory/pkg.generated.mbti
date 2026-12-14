@@ -30,6 +30,7 @@ pub struct Store {
   mut next_vertex_id : Int64
   mut next_edge_id : Int64
   multi_valued : Bool
+  meta_props : Map[String, Array[(String, @moonpgq.Value)]]
 }
 pub fn Store::add(Self, @moonpgq.Value, String, Array[(String, @moonpgq.Value)]) -> @moonpgq.Vertex
 pub fn Store::add_edge(Self, @moonpgq.Value, String, @moonpgq.Value, @moonpgq.Value?) -> @moonpgq.Edge
@@ -40,16 +41,20 @@ pub fn Store::clear(Self) -> Unit
 pub fn Store::connect(Self, @moonpgq.Value, String, @moonpgq.Value, @moonpgq.Value, Array[(String, @moonpgq.Value)]) -> @moonpgq.Edge
 pub fn Store::directed(Self) -> Bool
 pub fn Store::drop_edge(Self, @moonpgq.Value) -> Unit
+pub fn Store::drop_property(Self, @moonpgq.Element, String) -> Unit
 pub fn Store::drop_vertex(Self, @moonpgq.Value) -> Unit
 pub fn Store::edge(Self, @moonpgq.Value) -> @moonpgq.Edge?
 pub fn Store::edge_count(Self) -> Int32
 pub fn Store::edge_properties(Self, @moonpgq.Value) -> Array[(String, Array[@moonpgq.Value])]
 pub fn Store::edges(Self) -> Iter[@moonpgq.Edge]
 pub fn Store::in_edges(Self, @moonpgq.Value, Array[String]) -> Iter[@moonpgq.Edge]
+pub fn Store::meta_properties(Self, @moonpgq.Value, String) -> Array[(String, @moonpgq.Value)]
 pub fn Store::new() -> Self
 pub fn Store::open(directed? : Bool, multi_valued? : Bool) -> Self
 pub fn Store::out_edges(Self, @moonpgq.Value, Array[String]) -> Iter[@moonpgq.Edge]
+pub fn Store::put_meta_property(Self, @moonpgq.Value, String, String, @moonpgq.Value) -> Unit
 pub fn Store::put_property(Self, @moonpgq.Element, String, @moonpgq.Value) -> Unit
+pub fn Store::put_property_cardinality(Self, @moonpgq.Element, String, @moonpgq.Value, @moonpgq.Cardinality) -> Unit
 pub fn Store::uid(Self) -> UInt64
 pub fn Store::vertex(Self, @moonpgq.Value) -> @moonpgq.Vertex?
 pub fn Store::vertex_count(Self) -> Int32

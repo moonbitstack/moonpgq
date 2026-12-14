@@ -31,5 +31,5 @@ description = "Property-graph query languages: Gremlin traversal and openCypher 
 source = "src"
 
 import {
-  "moonbitstack/moongraph@0.2.1",
+  "moonbitstack/moongraph@0.3.1",
 }

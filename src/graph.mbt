@@ -91,6 +91,27 @@ pub(open) trait Graph {
 
   ///|
   fn clear(Self) -> Unit
+
+  ///|
+  /// Removes `key` from the element's properties.
+  fn drop_property(Self, Element, String) -> Unit = _
+
+  ///|
+  /// Stores `value` under `key` according to `Cardinality`.
+  fn put_property_cardinality(Self, Element, String, Value, Cardinality) -> Unit = _
+}
+
+///|
+impl Graph with fn drop_property(_self, _element, _key) {
+  ()
+}
+
+///|
+impl Graph with fn put_property_cardinality(self, element, key, value, card) {
+  match card {
+    Single => self.put_property(element, key, value)
+    List | Set => self.append_property(element, key, value)
+  }
 }
 
 ///|

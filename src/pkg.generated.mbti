@@ -406,4 +406,6 @@ pub(open) trait Graph {
   fn drop_vertex(Self, Value) -> Unit
   fn drop_edge(Self, Value) -> Unit
   fn clear(Self) -> Unit
+  fn drop_property(Self, Element, String) -> Unit = _
+  fn put_property_cardinality(Self, Element, String, Value, Cardinality) -> Unit = _
 }

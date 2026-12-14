@@ -87,6 +87,81 @@ pub fn execute(
         rows = sliced.map(fn(entry) { entry.0 })
       }
       Create(parts) => rows = create_rows(session, rows, parts)
+      Merge(parts) => {
+        let next : Array[Row] = []
+        for row in rows {
+          let matched = match_clause(session, [row], parts, false, None)
+          if matched.is_empty() {
+            let created = create_rows(session, [row], parts)
+            for c in created {
+              next.push(c)
+            }
+          } else {
+            for m in matched {
+              next.push(m)
+            }
+          }
+        }
+        rows = next
+      }
+      Set(items) =>
+        for row in rows {
+          for item in items {
+            let (var_name, prop_key, val_expr) = item
+            let val = session.eval(row, val_expr)
+            for b in row.bindings {
+              if b.0 == var_name {
+                match @pgq.element_of(b.1) {
+                  Some(elem) => session.graph.put_property(elem, prop_key, val)
+                  None => ()
+                }
+              }
+            }
+          }
+        }
+      Delete(exprs, detach) =>
+        for row in rows {
+          for expr in exprs {
+            let val = session.eval(row, expr)
+            match @pgq.element_of(val) {
+              Some(@pgq.Element::Edge(e)) => session.graph.drop_edge(e.id())
+              Some(@pgq.Element::Vertex(v)) => {
+                if detach {
+                  let out_ids : Array[@pgq.Value] = []
+                  session.graph
+                  .out_edges(v.id(), [])
+                  .each(fn(e) { out_ids.push(e.id()) })
+                  for eid in out_ids {
+                    session.graph.drop_edge(eid)
+                  }
+                  let in_ids : Array[@pgq.Value] = []
+                  session.graph
+                  .in_edges(v.id(), [])
+                  .each(fn(e) { in_ids.push(e.id()) })
+                  for eid in in_ids {
+                    session.graph.drop_edge(eid)
+                  }
+                }
+                session.graph.drop_vertex(v.id())
+              }
+              None => ()
+            }
+          }
+        }
+      Remove(items) =>
+        for row in rows {
+          for item in items {
+            let (var_name, prop_key) = item
+            for b in row.bindings {
+              if b.0 == var_name {
+                match @pgq.element_of(b.1) {
+                  Some(elem) => session.graph.drop_property(elem, prop_key)
+                  None => ()
+                }
+              }
+            }
+          }
+        }
     }
   }
   table
