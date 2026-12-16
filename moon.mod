@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpgq"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -31,5 +31,5 @@ description = "Property-graph query languages: Gremlin traversal and openCypher 
 source = "src"
 
 import {
-  "moonbitstack/moongraph@0.3.2",
+  "moonbitstack/moongraph@0.3.3",
 }
