@@ -1,12 +1,29 @@
+<p align="center">
+  <a href="https://moonbitstack.github.io/moonpgq/"><img src="docs/assets/logo.svg" width="96" height="96" alt="moonpgq mark: three query ribbons looping through one graph"></a>
+</p>
+
+<p align="center">
+  <a href="https://moonbitstack.github.io/moonpgq/"><strong>Homepage</strong></a> ·
+  <a href="https://moonbitstack.github.io/moonpgq/guide.html"><strong>Guide</strong></a> ·
+  <a href="https://moonbitstack.github.io/moonpgq/api.html"><strong>API reference</strong></a> ·
+  <a href="https://mooncakes.io/docs/#/moonbitstack/moonpgq/"><strong>mooncakes</strong></a>
+</p>
+
 # moonpgq
 
-Property-graph query languages for MoonBit. One store contract, two languages
-over it: a Gremlin traversal engine with its text form, and an openCypher
-reader with `MATCH`, `OPTIONAL MATCH`, `WHERE`, `WITH`, `UNWIND`, `RETURN` and
-aggregation.
+Property-graph query languages for MoonBit. One store contract, three language
+front ends over it:
+
+- **Gremlin** — a traversal step machine with its text parser.
+- **openCypher** — `MATCH`, `OPTIONAL MATCH`, `WHERE`, `WITH`, `UNWIND`, `RETURN`
+  and aggregation, plus `CREATE`, `MERGE`, `SET`, `DELETE`, `DETACH DELETE` and
+  `REMOVE`.
+- **ISO GQL** — a subset that lowers `INSERT` and `FILTER` onto the same
+  openCypher engine.
 
 Nothing here needs a database. A graph of a few thousand vertices lives in
-memory, and a store of your own plugs in by implementing one trait.
+memory, a store of your own plugs in by implementing one trait, and any
+property graph can be projected into a `moongraph` topology for analytics.
 
 ```moonbit
 ///|
@@ -198,6 +215,61 @@ test {
 }
 ```
 
+## ISO GQL
+
+The `gql` package accepts a subset of ISO/IEC 39075 GQL. `INSERT` and `FILTER`
+are lowered to openCypher before execution, so the same store and the same
+write path serve all three dialects.
+
+```moonbit
+///|
+test {
+  let graph = @memory.Store::new()
+  @gql.run(
+    graph,
+    "INSERT (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+  )
+  |> ignore
+  let table = @gql.run(
+    graph,
+    "MATCH (p:person)-[:works_on]->(pr:project) FILTER pr.name = 'atlas' RETURN p.name AS person, pr.name AS project",
+  )
+  assert_eq(table.columns, ["person", "project"])
+  assert_eq(table.rows[0].map(fn(value) { value.to_text() }), ["ada", "atlas"])
+}
+```
+
+## Project into analytics
+
+`@proj` projects any `&Graph` into a `moongraph` topology by vertex and edge
+label, so PageRank and shortest paths run directly on the property graph. It
+also exports the graph as GraphSON 3.0.
+
+```moonbit
+///|
+test {
+  let graph = @memory.Store::new()
+  let ada = graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+  ])
+  let atlas = graph.add(@moonpgq.Value::Text("atlas"), "project", [
+    ("name", @moonpgq.Value::Text("atlas")),
+  ])
+  graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
+  |> ignore
+  let ranked = @proj.pagerank(graph)
+  assert_eq(ranked.length(), 2)
+  let path = @proj.shortest_path(graph, ada.id(), atlas.id())
+  let route = match path {
+    Some(ids) => ids.map(fn(id) { id.to_text() }).join(" -> ")
+    None => "none"
+  }
+  assert_eq(route, "ada -> atlas")
+  let doc = @proj.to_graphson(graph)
+  assert_eq(doc.contains("\"@type\":\"tinker:graph\""), true)
+}
+```
+
 ## Packages
 
 | Package | What it holds |
@@ -205,7 +277,11 @@ test {
 | `moonbitstack/moonpgq` | values, elements, the store contract, the step plan and the engine |
 | `moonbitstack/moonpgq/memory` | the in-memory store, on a `moongraph` graph |
 | `moonbitstack/moonpgq/gremlin` | the text form of Gremlin |
-| `moonbitstack/moonpgq/cypher` | openCypher read queries |
+| `moonbitstack/moonpgq/cypher` | openCypher queries and writes |
+| `moonbitstack/moonpgq/gql` | the ISO GQL subset lowered onto openCypher |
+| `moonbitstack/moonpgq/proj` | projection into `moongraph`, PageRank, shortest paths and GraphSON |
+| `moonbitstack/moonpgq/laws` | proof-carrying graph invariants |
+| `moonbitstack/moonpgq/conformance` | the vendored TinkerPop and openCypher replay suites |
 
 ## Conformance
 
@@ -241,13 +317,8 @@ cardinality of a multi-valued property; and the order inside `group()`.
 
 ### openCypher TCK
 
-287 scenarios from 25 feature files of the openCypher compliance suite: **157
-pass, 114 return a different result, 16 are refused**.
-
-| Reason | Count |
-|:--|--:|
-| the query returns a different result | 96 |
-| the query is accepted but the scenario expects a compile-time error | 18 |
+287 scenarios from 25 feature files of the openCypher compliance suite: **158
+pass, 113 return a different result, 16 are refused**.
 
 16 scenarios are refused before they run: 12 pass parameters, 3 expect a
 runtime error of a kind this engine does not raise, and 1 asserts on side

@@ -5,8 +5,8 @@ description: Run Gremlin traversals and openCypher read queries over a property 
 
 # moonpgq
 
-Property-graph queries for MoonBit: a Gremlin engine with its text form, and an
-openCypher reader, both over one store contract.
+Property-graph queries for MoonBit: a Gremlin engine with its text form, an
+openCypher reader and writer, and an ISO GQL subset, all over one store contract.
 
 ## Install
 
@@ -16,8 +16,10 @@ moon add moonbitstack/moonpgq
 
 The packages are `moonbitstack/moonpgq` (values, the store contract, the step
 engine), `moonbitstack/moonpgq/memory` (an in-memory store),
-`moonbitstack/moonpgq/gremlin` (the text form) and `moonbitstack/moonpgq/cypher`
-(openCypher). Everything is a plain function call: no connection, no server, no
+`moonbitstack/moonpgq/gremlin` (the text form), `moonbitstack/moonpgq/cypher`
+(openCypher), `moonbitstack/moonpgq/gql` (ISO GQL), `moonbitstack/moonpgq/proj`
+(projection, PageRank, shortest paths, GraphSON) and `moonbitstack/moonpgq/laws`
+(proofs). Everything is a plain function call: no connection, no server, no
 async.
 
 ## Build a graph and traverse it
@@ -58,6 +60,31 @@ test {
   )
   assert_eq(table.columns, ["name", "people"])
   assert_eq(table.rows[0].map(fn(value) { value.to_text() }), ["asha", "1"])
+}
+```
+
+## Run ISO GQL or project into analytics
+
+```moonbit
+///|
+test {
+  let graph = @memory.Store::new()
+  @gql.run(
+    graph,
+    "INSERT (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+  )
+  |> ignore
+  let table = @gql.run(
+    graph,
+    "MATCH (p:person)-[:works_on]->(pr:project) FILTER pr.name = 'atlas' RETURN p.name AS person",
+  )
+  assert_eq(table.rows[0][0].to_text(), "ada")
+  let path = @proj.shortest_path(
+    graph,
+    @moonpgq.Value::Text("ada"),
+    @moonpgq.Value::Text("atlas"),
+  )
+  assert_eq(path is Some(_), true)
 }
 ```
 
