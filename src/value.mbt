@@ -10,28 +10,39 @@
 pub(all) enum Value {
   /// Absent: a missing property, or a result that is null by definition.
   Nil
+  /// A boolean value.
   Bool(Bool)
+  /// A 64-bit signed integer value.
   Int(Int64)
+  /// A floating-point value.
   Double(Double)
+  /// A string value.
   Text(String)
+  /// An ordered list of values.
   List(Array[Value])
   /// Keys keep their insertion order, and may themselves be any value.
   Dict(Array[(Value, Value)])
   /// One key and its value: what `unfold()` of a map produces, and what
   /// `select(keys)` and `select(values)` read.
   Entry(Value, Value)
+  /// A vertex element.
   Vertex(Vertex)
+  /// An edge element.
   Edge(Edge)
+  /// A walk through the graph.
   Path(Path)
+  /// A property key and value pair.
   Property(Property)
 }
 
 ///|
+/// Wraps an integer as a property value.
 pub fn Value::of_int(n : Int64) -> Value {
   Value::Int(n)
 }
 
 ///|
+/// Copies a string view into a text property value.
 pub fn Value::of_text(text : StringView) -> Value {
   Value::Text(text.to_owned())
 }
@@ -59,6 +70,7 @@ pub fn Value::rank(self : Value) -> Int32 {
 }
 
 ///|
+/// True for integer and floating-point values.
 pub fn Value::is_number(self : Value) -> Bool {
   match self {
     Int(_) | Double(_) => true
@@ -78,6 +90,7 @@ pub fn Value::as_double(self : Value) -> Double? {
 }
 
 ///|
+/// Value equality; elements compare by graph and id, numbers by value.
 pub fn Value::equals(self : Value, other : Value) -> Bool {
   match (self, other) {
     (Nil, Nil) => true
@@ -121,6 +134,7 @@ pub fn Value::equals(self : Value, other : Value) -> Bool {
 }
 
 ///|
+/// Compares two values in the total order used by `order`.
 pub fn Value::compare(self : Value, other : Value) -> Int32 {
   let left = self.rank()
   let right = other.rank()

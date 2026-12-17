@@ -1,7 +1,11 @@
 ///|
+/// A property graph projected into a `moongraph` topology with its vertex ids.
 pub(all) struct Projection {
+  /// The projected `moongraph` topology.
   graph : @moongraph.Graph[@moonpgq.Value, String]
+  /// The original vertex id for each projected node index.
   vertex_ids : Array[@moonpgq.Value]
+  /// Maps a rendered vertex id to its projected node index.
   id_to_node : Map[String, Int32]
 }
 
@@ -59,6 +63,7 @@ pub fn project(
 }
 
 ///|
+/// Runs PageRank on the projected graph and returns a score per vertex id.
 pub fn pagerank(
   g : &@moonpgq.Graph,
   vertex_labels~ : Array[String] = [],
@@ -77,6 +82,7 @@ pub fn pagerank(
 }
 
 ///|
+/// Finds the shortest path between two vertex ids and returns the visited ids.
 pub fn shortest_path(
   g : &@moonpgq.Graph,
   from_id : @moonpgq.Value,

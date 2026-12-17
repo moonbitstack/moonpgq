@@ -15,16 +15,19 @@ pub struct Vertex {
 }
 
 ///|
+/// Creates a vertex handle for a graph and an id.
 pub fn Vertex::new(graph : &Graph, id : Value, label : String) -> Vertex {
   { graph, id, label, }
 }
 
 ///|
+/// The vertex id.
 pub fn Vertex::id(self : Vertex) -> Value {
   self.id
 }
 
 ///|
+/// The vertex label.
 pub fn Vertex::label(self : Vertex) -> String {
   self.label
 }
@@ -42,26 +45,31 @@ pub fn Vertex::properties(self : Vertex) -> Array[(String, Array[Value])] {
 }
 
 ///|
+/// Every value of a property key.
 pub fn Vertex::values(self : Vertex, key : String) -> Array[Value] {
   find_property(self.properties(), key).unwrap_or([])
 }
 
 ///|
+/// The first value of a property, or `None` when it is absent.
 pub fn Vertex::property(self : Vertex, key : String) -> Value? {
   self.values(key).get(0)
 }
 
 ///|
+/// True when both vertices belong to the same graph and have the same id.
 pub fn Vertex::equals(self : Vertex, other : Vertex) -> Bool {
   self.graph.uid() == other.graph.uid() && self.id.equals(other.id)
 }
 
 ///|
+/// The vertex id rendered as text.
 pub fn Vertex::key(self : Vertex) -> String {
   self.id.to_text()
 }
 
 ///|
+/// Renders the vertex as `v[id]`.
 pub fn Vertex::to_text(self : Vertex) -> String {
   "v[" + self.id.to_text() + "]"
 }
@@ -82,6 +90,7 @@ pub struct Edge {
 }
 
 ///|
+/// Creates an edge handle for a graph and an id.
 pub fn Edge::new(
   graph : &Graph,
   id : Value,
@@ -93,16 +102,19 @@ pub fn Edge::new(
 }
 
 ///|
+/// The edge id.
 pub fn Edge::id(self : Edge) -> Value {
   self.id
 }
 
 ///|
+/// The edge label.
 pub fn Edge::label(self : Edge) -> String {
   self.label
 }
 
 ///|
+/// The graph this edge belongs to.
 pub fn Edge::graph(self : Edge) -> &Graph {
   self.graph
 }
@@ -120,41 +132,49 @@ pub fn Edge::in_id(self : Edge) -> Value {
 }
 
 ///|
+/// The vertex at the out end, if it exists.
 pub fn Edge::out_vertex(self : Edge) -> Vertex? {
   self.graph.vertex(self.out_v)
 }
 
 ///|
+/// The vertex at the in end, if it exists.
 pub fn Edge::in_vertex(self : Edge) -> Vertex? {
   self.graph.vertex(self.in_v)
 }
 
 ///|
+/// Every property in insertion order, with all values of a multi-valued key.
 pub fn Edge::properties(self : Edge) -> Array[(String, Array[Value])] {
   self.graph.edge_properties(self.id)
 }
 
 ///|
+/// Every value of a property key.
 pub fn Edge::values(self : Edge, key : String) -> Array[Value] {
   find_property(self.properties(), key).unwrap_or([])
 }
 
 ///|
+/// The first value of a property, or `None` when it is absent.
 pub fn Edge::property(self : Edge, key : String) -> Value? {
   self.values(key).get(0)
 }
 
 ///|
+/// True when both edges belong to the same graph and have the same id.
 pub fn Edge::equals(self : Edge, other : Edge) -> Bool {
   self.graph.uid() == other.graph.uid() && self.id.equals(other.id)
 }
 
 ///|
+/// The edge id rendered as text.
 pub fn Edge::key(self : Edge) -> String {
   self.id.to_text()
 }
 
 ///|
+/// Renders the edge as `e[id]`.
 pub fn Edge::to_text(self : Edge) -> String {
   "e[" + self.id.to_text() + "]"
 }
@@ -167,11 +187,14 @@ pub impl Show for Edge with fn to_string(self) {
 ///|
 /// A vertex or an edge, for the steps that accept either.
 pub(all) enum Element {
+  /// A vertex element.
   Vertex(Vertex)
+  /// An edge element.
   Edge(Edge)
 }
 
 ///|
+/// The element id.
 pub fn Element::id(self : Element) -> Value {
   match self {
     Vertex(vertex) => vertex.id()
@@ -180,6 +203,7 @@ pub fn Element::id(self : Element) -> Value {
 }
 
 ///|
+/// The element label.
 pub fn Element::label(self : Element) -> String {
   match self {
     Vertex(vertex) => vertex.label()
@@ -188,6 +212,7 @@ pub fn Element::label(self : Element) -> String {
 }
 
 ///|
+/// Every property of the element in insertion order.
 pub fn Element::properties(self : Element) -> Array[(String, Array[Value])] {
   match self {
     Vertex(vertex) => vertex.properties()
@@ -196,6 +221,7 @@ pub fn Element::properties(self : Element) -> Array[(String, Array[Value])] {
 }
 
 ///|
+/// The first value of a property key, if any.
 pub fn Element::property(self : Element, key : String) -> Value? {
   match self {
     Vertex(vertex) => vertex.property(key)
@@ -204,6 +230,7 @@ pub fn Element::property(self : Element, key : String) -> Value? {
 }
 
 ///|
+/// Renders the element the way results display it.
 pub fn Element::to_text(self : Element) -> String {
   match self {
     Vertex(vertex) => vertex.to_text()
@@ -212,6 +239,7 @@ pub fn Element::to_text(self : Element) -> String {
 }
 
 ///|
+/// Wraps the element back into a `Value`.
 pub fn Element::to_value(self : Element) -> Value {
   match self {
     Vertex(vertex) => Value::Vertex(vertex)
@@ -220,6 +248,7 @@ pub fn Element::to_value(self : Element) -> Value {
 }
 
 ///|
+/// The id rendered as text.
 pub fn Element::key(self : Element) -> String {
   match self {
     Vertex(vertex) => "v:" + vertex.key()
@@ -235,21 +264,25 @@ pub struct Property {
 }
 
 ///|
+/// Creates a property key and value pair.
 pub fn Property::new(key : String, value : Value) -> Property {
   { key, value, }
 }
 
 ///|
+/// The property key.
 pub fn Property::key(self : Property) -> String {
   self.key
 }
 
 ///|
+/// The property value.
 pub fn Property::value(self : Property) -> Value {
   self.value
 }
 
 ///|
+/// Renders the property as `p[key->value]`.
 pub fn Property::to_text(self : Property) -> String {
   "p[" + self.key + "->" + self.value.to_text() + "]"
 }
@@ -266,26 +299,31 @@ pub struct Path {
 }
 
 ///|
+/// Creates a path from its objects.
 pub fn Path::new(objects : Array[Value]) -> Path {
   { objects, }
 }
 
 ///|
+/// The path objects, from first to last.
 pub fn Path::objects(self : Path) -> Array[Value] {
   self.objects
 }
 
 ///|
+/// The object at an index, if the path is that long.
 pub fn Path::at(self : Path, index : Int32) -> Value? {
   self.objects.get(index)
 }
 
 ///|
+/// How many objects the path holds.
 pub fn Path::size(self : Path) -> Int32 {
   self.objects.length()
 }
 
 ///|
+/// Renders the path as `path[...]`.
 pub fn Path::to_text(self : Path) -> String {
   "path[" + self.objects.map(fn(object) { object.to_text() }).join(", ") + "]"
 }
@@ -296,6 +334,7 @@ pub impl Show for Path with fn to_string(self) {
 }
 
 ///|
+/// The element inside the value, if the value is a vertex or edge.
 pub fn Value::element(self : Value) -> Element? {
   match self {
     Vertex(vertex) => Some(Element::Vertex(vertex))

@@ -13,16 +13,25 @@ pub struct Parser {
 ///|
 /// One argument of a step, already resolved to the shape the step wants.
 pub(all) enum Arg {
+  /// A literal value argument.
   Value(@pgq.Value)
+  /// A nested traversal argument.
   Trav(@pgq.Traversal)
+  /// A predicate argument.
   Pred(@pgq.Predicate)
   /// A `Pick` constant: `none` names the default branch of `option()`.
   Pick(String)
+  /// An order argument.
   Order(@pgq.Order)
+  /// A global or local scope argument.
   Scope(@pgq.Scope)
+  /// A keys or values column argument.
   Column(@pgq.Column)
+  /// A token argument.
   Token(@pgq.Token)
+  /// A pop argument for `select`.
   Pop(@pgq.Pop)
+  /// A property cardinality argument.
   Cardinality(@pgq.Cardinality)
 }
 

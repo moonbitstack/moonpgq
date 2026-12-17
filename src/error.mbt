@@ -23,6 +23,7 @@ pub(all) suberror Refused {
 }
 
 ///|
+/// Renders the refusal for diagnostics and tests.
 pub fn Refused::to_text(self : Refused) -> String {
   match self {
     Malformed(at, got, want) =>

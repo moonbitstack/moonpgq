@@ -5,15 +5,19 @@
 /// One value on its way through the traversal, with the labels it collected and
 /// the walk it took.
 pub(all) struct Traverser {
+  /// The current value of the traverser.
   value : Value
+  /// The values the traverser has visited.
   path : Array[Value]
   /// Name, position in the path, value: `select()` reads the value, `path()`
   /// with `from()` and `to()` reads the position.
   labels : Array[(String, Int32, Value)]
+  /// The loop count of an enclosing repeat.
   loops : Int32
 }
 
 ///|
+/// The current value of the traverser.
 pub fn Traverser::value(self : Traverser) -> Value {
   self.value
 }
@@ -76,7 +80,9 @@ fn Ctx::effect(self : Ctx, key : String) -> Array[Value] {
 ///|
 /// What a query returns: the results and the side effects that were not capped.
 pub(all) struct Outcome {
+  /// The result values of the traversal.
   values : Array[Value]
+  /// Side effects that were not capped, in name order.
   side_effects : Array[(String, Value)]
 }
 
@@ -245,8 +251,11 @@ fn apply_step(
 /// Which way an adjacency step walks.
 #derive(Eq)
 pub(all) enum Direction {
+  /// Follows outgoing edges.
   Out
+  /// Follows incoming edges.
   In
+  /// Follows edges in either direction.
   Both
 }
 

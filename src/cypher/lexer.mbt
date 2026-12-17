@@ -6,11 +6,17 @@
 /// than the lexer, so a name that happens to be a keyword is still a name where
 /// a name is expected.
 pub(all) enum Token {
+  /// An identifier or keyword.
   Word(String)
+  /// A numeric literal with its source text.
   Number(Double, String)
+  /// A quoted string literal.
   Text(String)
+  /// A punctuation symbol or operator.
   Symbol(String)
+  /// A `$name` parameter reference.
   Parameter(String)
+  /// The end-of-input token.
   End
 }
 

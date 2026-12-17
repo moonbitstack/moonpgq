@@ -8,18 +8,26 @@
 ///|
 /// One vertex as the store keeps it: its id, its label and its properties.
 pub(all) struct VertexRecord {
+  /// The vertex id.
   id : @pgq.Value
+  /// The vertex label.
   label : String
+  /// The properties of the vertex, in insertion order.
   properties : Array[(String, Array[@pgq.Value])]
 }
 
 ///|
 /// One edge as the store keeps it.
 pub(all) struct EdgeRecord {
+  /// The edge id.
   id : @pgq.Value
+  /// The edge label.
   label : String
+  /// The id of the vertex at the out end.
   out_v : @pgq.Value
+  /// The id of the vertex at the in end.
   in_v : @pgq.Value
+  /// The properties of the edge, in insertion order.
   properties : Array[(String, Array[@pgq.Value])]
 }
 
@@ -188,26 +196,31 @@ fn Store::fresh_id(self : Store, for_vertex : Bool) -> @pgq.Value {
 }
 
 ///|
+/// A unique identifier for this store instance.
 pub impl @pgq.Graph for Store with fn uid(self) {
   self.uid
 }
 
 ///|
+/// Whether the store keeps edge direction.
 pub impl @pgq.Graph for Store with fn directed(self) {
   self.graph.directed()
 }
 
 ///|
+/// How many vertices the store holds.
 pub impl @pgq.Graph for Store with fn vertex_count(self) {
   self.vertices.iter().filter(fn(record) { record is Some(_) }).count()
 }
 
 ///|
+/// How many edges the store holds.
 pub impl @pgq.Graph for Store with fn edge_count(self) {
   self.edges.iter().filter(fn(record) { record is Some(_) }).count()
 }
 
 ///|
+/// Looks up a vertex by id.
 pub impl @pgq.Graph for Store with fn vertex(self, id) {
   match self.vertex_record(id) {
     Some(record) => Some(self.element_of_vertex(record))
@@ -216,6 +229,7 @@ pub impl @pgq.Graph for Store with fn vertex(self, id) {
 }
 
 ///|
+/// Looks up an edge by id.
 pub impl @pgq.Graph for Store with fn edge(self, id) {
   match self.edge_record(id) {
     Some(record) => Some(self.element_of_edge(record))
@@ -224,6 +238,7 @@ pub impl @pgq.Graph for Store with fn edge(self, id) {
 }
 
 ///|
+/// Enumerates every vertex.
 pub impl @pgq.Graph for Store with fn vertices(self) {
   // The snapshot is taken now: a traversal may add a vertex while this
   // iterator runs, and a moving bound would never end.
@@ -238,6 +253,7 @@ pub impl @pgq.Graph for Store with fn vertices(self) {
 }
 
 ///|
+/// Enumerates every edge.
 pub impl @pgq.Graph for Store with fn edges(self) {
   let out : Array[@pgq.Edge] = []
   for record in self.edges {
@@ -250,11 +266,13 @@ pub impl @pgq.Graph for Store with fn edges(self) {
 }
 
 ///|
+/// Enumerates vertices carrying a label.
 pub impl @pgq.Graph for Store with fn vertices_with_label(self, label) {
   @pgq.Graph::vertices(self).filter(fn(vertex) { vertex.label() == label })
 }
 
 ///|
+/// Enumerates vertices whose property equals a value.
 pub impl @pgq.Graph for Store with fn vertices_with_property(self, key, value) {
   @pgq.Graph::vertices(self).filter(fn(vertex) {
     vertex.values(key).any(fn(actual) { actual.equals(value) })
@@ -262,6 +280,7 @@ pub impl @pgq.Graph for Store with fn vertices_with_property(self, key, value) {
 }
 
 ///|
+/// Enumerates outgoing edges of a vertex, optionally filtered by label.
 pub impl @pgq.Graph for Store with fn out_edges(self, id, labels) {
   let store = self
   match self.dense_of(id) {
@@ -295,6 +314,7 @@ pub impl @pgq.Graph for Store with fn out_edges(self, id, labels) {
 }
 
 ///|
+/// Enumerates incoming edges of a vertex, optionally filtered by label.
 pub impl @pgq.Graph for Store with fn in_edges(self, id, labels) {
   let store = self
   match self.dense_of(id) {
@@ -333,6 +353,7 @@ pub impl @pgq.Graph for Store with fn in_edges(self, id, labels) {
 }
 
 ///|
+/// Every property of a vertex in insertion order.
 pub impl @pgq.Graph for Store with fn vertex_properties(self, id) {
   match self.vertex_record(id) {
     Some(record) => record.properties
@@ -341,6 +362,7 @@ pub impl @pgq.Graph for Store with fn vertex_properties(self, id) {
 }
 
 ///|
+/// Every property of an edge in insertion order.
 pub impl @pgq.Graph for Store with fn edge_properties(self, id) {
   match self.edge_record(id) {
     Some(record) => record.properties
@@ -349,6 +371,7 @@ pub impl @pgq.Graph for Store with fn edge_properties(self, id) {
 }
 
 ///|
+/// Adds a vertex with a label, optional id and no properties.
 pub impl @pgq.Graph for Store with fn add_vertex(self, label, id) {
   let chosen = match id {
     Some(id) => id
@@ -364,6 +387,7 @@ pub impl @pgq.Graph for Store with fn add_vertex(self, label, id) {
 }
 
 ///|
+/// Adds an edge with a label and properties between two vertex ids.
 pub impl @pgq.Graph for Store with fn add_edge(self, out_v, label, in_v, id) {
   let chosen = match id {
     Some(id) => id
@@ -388,6 +412,7 @@ pub impl @pgq.Graph for Store with fn add_edge(self, out_v, label, in_v, id) {
 }
 
 ///|
+/// Writes a property value, replacing the old values.
 pub impl @pgq.Graph for Store with fn put_property(self, element, key, value) {
   match element {
     @pgq.Vertex(vertex) =>
@@ -428,6 +453,7 @@ pub impl @pgq.Graph for Store with fn put_property(self, element, key, value) {
 }
 
 ///|
+/// Appends a value to a property key without replacing earlier values.
 pub impl @pgq.Graph for Store with fn append_property(self, element, key, value) {
   match element {
     @pgq.Vertex(vertex) =>
@@ -511,6 +537,7 @@ fn drop_entry(
 }
 
 ///|
+/// Removes every value of a property key from an element.
 pub impl @pgq.Graph for Store with fn drop_property(self, element, key) {
   match element {
     @pgq.Vertex(vertex) =>
@@ -551,6 +578,7 @@ pub impl @pgq.Graph for Store with fn drop_property(self, element, key) {
 }
 
 ///|
+/// Writes a property value honouring single, list or set cardinality.
 pub impl @pgq.Graph for Store with fn put_property_cardinality(
   self,
   element,
@@ -581,6 +609,7 @@ pub impl @pgq.Graph for Store with fn put_property_cardinality(
 }
 
 ///|
+/// Writes a meta-property on a vertex property key.
 pub fn Store::put_meta_property(
   self : Store,
   vertex_id : @pgq.Value,
@@ -607,6 +636,7 @@ pub fn Store::put_meta_property(
 }
 
 ///|
+/// The meta-properties attached to a vertex property key.
 pub fn Store::meta_properties(
   self : Store,
   vertex_id : @pgq.Value,
@@ -617,6 +647,7 @@ pub fn Store::meta_properties(
 }
 
 ///|
+/// Removes a vertex and every edge attached to it.
 pub impl @pgq.Graph for Store with fn drop_vertex(self, id) {
   match self.slot_of_vertex(id) {
     None => ()
@@ -655,6 +686,7 @@ fn Store::prune_edges(self : Store) -> Unit {
 }
 
 ///|
+/// Removes an edge by id.
 pub impl @pgq.Graph for Store with fn drop_edge(self, id) {
   match self.slot_of_edge(id) {
     None => ()
@@ -673,6 +705,7 @@ pub impl @pgq.Graph for Store with fn drop_edge(self, id) {
 }
 
 ///|
+/// Removes every vertex, edge and property from the store.
 pub impl @pgq.Graph for Store with fn clear(self) {
   self.graph.clear()
   self.vertices.clear()

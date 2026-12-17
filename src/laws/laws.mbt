@@ -1,4 +1,5 @@
 ///|
+/// Vertex and edge counts are never negative.
 pub fn law_graph_counts_nonneg(
   vc : Int32,
   ec : Int32,
@@ -10,6 +11,7 @@ pub fn law_graph_counts_nonneg(
 }
 
 ///|
+/// A projected graph never has more nodes than its source.
 pub fn law_projection_nodes_bounded(
   proj_n : Int32,
   src_n : Int32,
@@ -21,6 +23,7 @@ pub fn law_projection_nodes_bounded(
 }
 
 ///|
+/// A single-cardinality key has at most one value.
 pub fn law_single_cardinality_len(
   len : Int32,
 ) -> Bool where {
@@ -31,6 +34,7 @@ pub fn law_single_cardinality_len(
 }
 
 ///|
+/// Detaching a vertex removes exactly its incident edges.
 pub fn law_detach_delete_edges(
   before_e : Int32,
   dropped_e : Int32,
@@ -46,6 +50,7 @@ pub fn law_detach_delete_edges(
 }
 
 ///|
+/// A shortest path never has a negative hop count.
 pub fn law_shortest_path_hops_nonneg(
   hops : Int32,
 ) -> Bool where {

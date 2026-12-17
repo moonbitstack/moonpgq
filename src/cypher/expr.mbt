@@ -5,15 +5,18 @@
 /// A row of bindings: a variable name and its value, in the order the query
 /// bound them.
 pub(all) struct Row {
+  /// The variable bindings of the row.
   bindings : Array[(String, @pgq.Value)]
 }
 
 ///|
+/// Creates an empty row.
 pub fn Row::new() -> Row {
   { bindings: [], }
 }
 
 ///|
+/// The variable bindings of the row.
 pub fn Row::bindings(self : Row) -> Array[(String, @pgq.Value)] {
   self.bindings
 }

@@ -80,6 +80,7 @@ pub fn lower_to_cypher(gql : StringView) -> String {
 }
 
 ///|
+/// Runs an ISO GQL query against a graph by lowering it to openCypher.
 pub fn run(
   graph : &@moonpgq.Graph,
   text : StringView,
