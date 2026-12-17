@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="pgq-logo-title">
+  <title id="pgq-logo-title">moonpgq mark: three query ribbons looping through one graph</title>
+  <defs>
+    <linearGradient id="pgq-ribbon-a" x1="18" y1="80" x2="86" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#44B78B"/>
+      <stop offset="0.55" stop-color="#8CE8BE"/>
+      <stop offset="1" stop-color="#D8F8E9"/>
+    </linearGradient>
+    <linearGradient id="pgq-ribbon-b" x1="24" y1="54" x2="78" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C4B33"/>
+      <stop offset="0.6" stop-color="#20AA76"/>
+      <stop offset="1" stop-color="#B8F2D8"/>
+    </linearGradient>
+    <linearGradient id="pgq-ribbon-c" x1="34" y1="30" x2="72" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8F8E9"/>
+      <stop offset="0.5" stop-color="#44B78B"/>
+      <stop offset="1" stop-color="#0C4B33"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer loop: one continuous ribbon folds from the lower left around into a bowl and returns as the stem of a p. -->
+  <path d="M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56" fill="none" stroke="url(#pgq-ribbon-a)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner ribbon: the second dialect sweeps through the bowl and leaves negative space in the centre. -->
+  <path d="M22 56C27 39 43 27 63 27C75 27 82 35 82 46" fill="none" stroke="url(#pgq-ribbon-b)" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Third ribbon: a tapered crossing strand that ties the loop back to the graph's three nodes. -->
+  <path d="M44 66C52 57 62 48 74 40" fill="none" stroke="url(#pgq-ribbon-c)" stroke-width="5" stroke-linecap="round"/>
+  <!-- Three graph nodes sit on the ribbon: two solid anchors, one hollow junction. -->
+  <circle cx="24" cy="82" r="5.5" fill="#44B78B"/>
+  <circle cx="24" cy="82" r="2" fill="#0C4B33"/>
+  <circle cx="85" cy="43" r="5.5" fill="#D8F8E9"/>
+  <circle cx="85" cy="43" r="2" fill="#44B78B"/>
+  <circle cx="63" cy="27" r="4.2" fill="#0C4B33" stroke="#8CE8BE" stroke-width="1.8"/>
+</svg>

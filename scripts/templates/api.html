@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference — moonpgq</title>
+  <meta name="description" content="Complete API reference for moonpgq: every public package, type, function and method generated from the package interfaces and source documentation.">
+  <meta name="theme-color" content="#0C4B33">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      try {
+        var mode = sessionStorage.getItem("moonpgq.theme");
+        var zone = sessionStorage.getItem("moonpgq.tz") || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        var theme = mode === "light" || mode === "dark" ? mode : mode === "scheduled"
+          ? (parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) >= 7 && parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) < 19 ? "light" : "dark")
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {}
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="moonpgq home">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+        <span class="brand-word">moon<em>pgq</em></span>
+        <span class="brand-tag">property graph<br>query engine</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a href="api.html" aria-current="page">API</a>
+        <a href="showcase.html">Workbench</a>
+        <a class="nav-github" href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="finish-trigger" type="button" data-theme-switch aria-expanded="false" aria-controls="theme-panel" title="Paper finish and daylight timezone">
+        <span class="swatch" aria-hidden="true"></span>
+        <span class="finish-label">Finish · <span data-theme-label>System</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
+      <h2>Paper finish</h2>
+      <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
+      <div class="finish-group">
+        <span class="finish-label" id="finish-mode-label">Surface</span>
+        <div class="finish-grid" role="group" aria-labelledby="finish-mode-label">
+          <button type="button" class="finish-option" data-theme-option="system">System</button>
+          <button type="button" class="finish-option" data-theme-option="light">Light</button>
+          <button type="button" class="finish-option" data-theme-option="dark">Dark</button>
+          <button type="button" class="finish-option" data-theme-option="scheduled">Scheduled</button>
+        </div>
+      </div>
+      <div class="finish-group">
+        <label class="finish-label" for="tz-input">Daylight timezone · IANA</label>
+        <form class="tz-form" data-tz-form>
+          <input id="tz-input" data-tz-input type="text" value="UTC" spellcheck="false" autocomplete="off" placeholder="Europe/Berlin">
+          <button type="submit">Set</button>
+        </form>
+        <div class="tz-presets">
+          <button type="button" data-tz-preset="UTC">UTC</button>
+          <button type="button" data-tz-preset="Europe/London">Europe/London</button>
+          <button type="button" data-tz-preset="Europe/Berlin">Europe/Berlin</button>
+          <button type="button" data-tz-preset="America/New_York">America/New_York</button>
+          <button type="button" data-tz-preset="Asia/Shanghai">Asia/Shanghai</button>
+          <button type="button" data-tz-preset="Asia/Tokyo">Asia/Tokyo</button>
+          <button type="button" data-tz-preset="Australia/Sydney">Australia/Sydney</button>
+        </div>
+        <p class="tz-status" data-tz-status aria-live="polite"></p>
+        <p class="theme-clock" data-theme-clock></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">API reference</span>
+        <h1>Every public symbol, one page.</h1>
+        <p>Generated from the package interface files and the documentation comments in the source. Each package is grouped by type, then by the functions that belong to it; every item carries the exact signature MoonBit checks.</p>
+        <div class="hero-meta">
+          <span>Coverage <strong><!-- count --></strong></span>
+          <span>Version <strong><!-- version --></strong></span>
+          <span>Generated by <strong>scripts/gen_api.py</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap api-shell">
+      <aside class="api-sidebar" aria-label="API contents">
+        <label class="visually-hidden" for="api-filter">Filter symbols</label>
+        <input class="api-filter" id="api-filter" data-api-filter type="search" placeholder="Filter symbols…" autocomplete="off" spellcheck="false">
+        <nav class="api-nav" aria-label="Packages and symbols">
+          <ol>
+<!-- nav -->
+          </ol>
+        </nav>
+      </aside>
+      <article class="api-body">
+<!-- body -->
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="moonpgq home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-word">moon<em>pgq</em></span>
+          </a>
+          <p>Property-graph queries in MoonBit: Gremlin traversals, openCypher queries and ISO GQL over one store contract.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="guide.html">Field guide</a></li>
+            <li><a href="showcase.html">Workbench</a></li>
+            <li><a href="api.html">API reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="api.html#moonpgq-top">Core package</a></li>
+            <li><a href="api.html#gremlin-top">Gremlin</a></li>
+            <li><a href="api.html#cypher-top">openCypher</a></li>
+            <li><a href="api.html#gql-top">ISO GQL</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Repository</h2>
+          <ul>
+            <li><a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">GitHub · moonbitstack/moonpgq</a></li>
+            <li><a href="https://mooncakes.io/docs/#/moonbitstack/moonpgq/" target="_blank" rel="noopener">mooncakes package</a></li>
+            <li><a href="https://github.com/moonbitstack/moonpgq/blob/master/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 moonbitstack · Built with MoonBit</span>
+        <a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">← Back to the repository on GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

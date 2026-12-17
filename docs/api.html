@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference — moonpgq</title>
+  <meta name="description" content="Complete API reference for moonpgq: every public package, type, function and method generated from the package interfaces and source documentation.">
+  <meta name="theme-color" content="#0C4B33">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      try {
+        var mode = sessionStorage.getItem("moonpgq.theme");
+        var zone = sessionStorage.getItem("moonpgq.tz") || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        var theme = mode === "light" || mode === "dark" ? mode : mode === "scheduled"
+          ? (parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) >= 7 && parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) < 19 ? "light" : "dark")
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {}
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="moonpgq home">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+        <span class="brand-word">moon<em>pgq</em></span>
+        <span class="brand-tag">property graph<br>query engine</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a href="api.html" aria-current="page">API</a>
+        <a href="showcase.html">Workbench</a>
+        <a class="nav-github" href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="finish-trigger" type="button" data-theme-switch aria-expanded="false" aria-controls="theme-panel" title="Paper finish and daylight timezone">
+        <span class="swatch" aria-hidden="true"></span>
+        <span class="finish-label">Finish · <span data-theme-label>System</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
+      <h2>Paper finish</h2>
+      <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
+      <div class="finish-group">
+        <span class="finish-label" id="finish-mode-label">Surface</span>
+        <div class="finish-grid" role="group" aria-labelledby="finish-mode-label">
+          <button type="button" class="finish-option" data-theme-option="system">System</button>
+          <button type="button" class="finish-option" data-theme-option="light">Light</button>
+          <button type="button" class="finish-option" data-theme-option="dark">Dark</button>
+          <button type="button" class="finish-option" data-theme-option="scheduled">Scheduled</button>
+        </div>
+      </div>
+      <div class="finish-group">
+        <label class="finish-label" for="tz-input">Daylight timezone · IANA</label>
+        <form class="tz-form" data-tz-form>
+          <input id="tz-input" data-tz-input type="text" value="UTC" spellcheck="false" autocomplete="off" placeholder="Europe/Berlin">
+          <button type="submit">Set</button>
+        </form>
+        <div class="tz-presets">
+          <button type="button" data-tz-preset="UTC">UTC</button>
+          <button type="button" data-tz-preset="Europe/London">Europe/London</button>
+          <button type="button" data-tz-preset="Europe/Berlin">Europe/Berlin</button>
+          <button type="button" data-tz-preset="America/New_York">America/New_York</button>
+          <button type="button" data-tz-preset="Asia/Shanghai">Asia/Shanghai</button>
+          <button type="button" data-tz-preset="Asia/Tokyo">Asia/Tokyo</button>
+          <button type="button" data-tz-preset="Australia/Sydney">Australia/Sydney</button>
+        </div>
+        <p class="tz-status" data-tz-status aria-live="polite"></p>
+        <p class="theme-clock" data-theme-clock></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">API reference</span>
+        <h1>Every public symbol, one page.</h1>
+        <p>Generated from the package interface files and the documentation comments in the source. Each package is grouped by type, then by the functions that belong to it; every item carries the exact signature MoonBit checks.</p>
+        <div class="hero-meta">
+          <span>Coverage <strong>8 packages · 185 public items</strong></span>
+          <span>Version <strong>0.1.1</strong></span>
+          <span>Generated by <strong>scripts/gen_api.py</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap api-shell">
+      <aside class="api-sidebar" aria-label="API contents">
+        <label class="visually-hidden" for="api-filter">Filter symbols</label>
+        <input class="api-filter" id="api-filter" data-api-filter type="search" placeholder="Filter symbols…" autocomplete="off" spellcheck="false">
+        <nav class="api-nav" aria-label="Packages and symbols">
+          <ol>
+<li><a href="#moonpgq-top"><span class="nav-pkg">moonpgq</span><span class="nav-route">moonbitstack/moonpgq</span></a><ol class="sub">
+<li><a href="#moonpgq-by">By</a></li>
+<li><a href="#moonpgq-cardinality">Cardinality</a></li>
+<li><a href="#moonpgq-choose">Choose</a></li>
+<li><a href="#moonpgq-column">Column</a></li>
+<li><a href="#moonpgq-comparator">Comparator</a></li>
+<li><a href="#moonpgq-ctx">Ctx</a></li>
+<li><a href="#moonpgq-direction">Direction</a></li>
+<li><a href="#moonpgq-edge">Edge</a></li>
+<li><a href="#moonpgq-element">Element</a></li>
+<li><a href="#moonpgq-executor">Executor</a></li>
+<li><a href="#moonpgq-graph">Graph</a></li>
+<li><a href="#moonpgq-has">Has</a></li>
+<li><a href="#moonpgq-optionkey">OptionKey</a></li>
+<li><a href="#moonpgq-order">Order</a></li>
+<li><a href="#moonpgq-outcome">Outcome</a></li>
+<li><a href="#moonpgq-path">Path</a></li>
+<li><a href="#moonpgq-pop">Pop</a></li>
+<li><a href="#moonpgq-predicate">Predicate</a></li>
+<li><a href="#moonpgq-property">Property</a></li>
+<li><a href="#moonpgq-refused">Refused</a></li>
+<li><a href="#moonpgq-repeat">Repeat</a></li>
+<li><a href="#moonpgq-scope">Scope</a></li>
+<li><a href="#moonpgq-selectkey">SelectKey</a></li>
+<li><a href="#moonpgq-standard">Standard</a></li>
+<li><a href="#moonpgq-step">Step</a></li>
+<li><a href="#moonpgq-token">Token</a></li>
+<li><a href="#moonpgq-traversal">Traversal</a></li>
+<li><a href="#moonpgq-traverser">Traverser</a></li>
+<li><a href="#moonpgq-value">Value</a></li>
+<li><a href="#moonpgq-vertex">Vertex</a></li>
+<li><a href="#moonpgq-wherekind">WhereKind</a></li>
+<li class="nav-group">Functions</li>
+<li><a href="#moonpgq-compare-text">compare_text</a></li>
+<li><a href="#moonpgq-element-of">element_of</a></li>
+<li><a href="#moonpgq-find-property">find_property</a></li>
+<li><a href="#moonpgq-format-double">format_double</a></li>
+<li><a href="#moonpgq-id-of">id_of</a></li>
+<li><a href="#moonpgq-run">run</a></li>
+<li><a href="#moonpgq-values-of">values_of</a></li>
+<li><a href="#moonpgq-vertices-of">vertices_of</a></li>
+</ol></li>
+<li><a href="#gremlin-top"><span class="nav-pkg">gremlin</span><span class="nav-route">moonbitstack/moonpgq/gremlin</span></a><ol class="sub">
+<li><a href="#gremlin-arg">Arg</a></li>
+<li><a href="#gremlin-parser">Parser</a></li>
+<li class="nav-group">Functions</li>
+<li><a href="#gremlin-parse">parse</a></li>
+<li><a href="#gremlin-plan">plan</a></li>
+<li><a href="#gremlin-run">run</a></li>
+</ol></li>
+<li><a href="#cypher-top"><span class="nav-pkg">cypher</span><span class="nav-route">moonbitstack/moonpgq/cypher</span></a><ol class="sub">
+<li><a href="#cypher-clause">Clause</a></li>
+<li><a href="#cypher-direction">Direction</a></li>
+<li><a href="#cypher-expr">Expr</a></li>
+<li><a href="#cypher-item">Item</a></li>
+<li><a href="#cypher-lexer">Lexer</a></li>
+<li><a href="#cypher-nodepattern">NodePattern</a></li>
+<li><a href="#cypher-patternpart">PatternPart</a></li>
+<li><a href="#cypher-query">Query</a></li>
+<li><a href="#cypher-relpattern">RelPattern</a></li>
+<li><a href="#cypher-row">Row</a></li>
+<li><a href="#cypher-session">Session</a></li>
+<li><a href="#cypher-sortitem">SortItem</a></li>
+<li><a href="#cypher-table">Table</a></li>
+<li><a href="#cypher-token">Token</a></li>
+<li class="nav-group">Functions</li>
+<li><a href="#cypher-execute">execute</a></li>
+<li><a href="#cypher-matches-pattern">matches_pattern</a></li>
+<li><a href="#cypher-parse">parse</a></li>
+<li><a href="#cypher-parse-value">parse_value</a></li>
+<li><a href="#cypher-resolve-pattern">resolve_pattern</a></li>
+<li><a href="#cypher-run">run</a></li>
+</ol></li>
+<li><a href="#gql-top"><span class="nav-pkg">gql</span><span class="nav-route">moonbitstack/moonpgq/gql</span></a><ol class="sub">
+<li class="nav-group">Functions</li>
+<li><a href="#gql-lower-to-cypher">lower_to_cypher</a></li>
+<li><a href="#gql-run">run</a></li>
+</ol></li>
+<li><a href="#memory-top"><span class="nav-pkg">memory</span><span class="nav-route">moonbitstack/moonpgq/memory</span></a><ol class="sub">
+<li><a href="#memory-edgerecord">EdgeRecord</a></li>
+<li><a href="#memory-store">Store</a></li>
+<li><a href="#memory-vertexrecord">VertexRecord</a></li>
+</ol></li>
+<li><a href="#proj-top"><span class="nav-pkg">proj</span><span class="nav-route">moonbitstack/moonpgq/proj</span></a><ol class="sub">
+<li><a href="#proj-projection">Projection</a></li>
+<li class="nav-group">Functions</li>
+<li><a href="#proj-pagerank">pagerank</a></li>
+<li><a href="#proj-project">project</a></li>
+<li><a href="#proj-shortest-path">shortest_path</a></li>
+<li><a href="#proj-to-graphson">to_graphson</a></li>
+</ol></li>
+<li><a href="#laws-top"><span class="nav-pkg">laws</span><span class="nav-route">moonbitstack/moonpgq/laws</span></a><ol class="sub">
+<li class="nav-group">Functions</li>
+<li><a href="#laws-law-detach-delete-edges">law_detach_delete_edges</a></li>
+<li><a href="#laws-law-graph-counts-nonneg">law_graph_counts_nonneg</a></li>
+<li><a href="#laws-law-projection-nodes-bounded">law_projection_nodes_bounded</a></li>
+<li><a href="#laws-law-shortest-path-hops-nonneg">law_shortest_path_hops_nonneg</a></li>
+<li><a href="#laws-law-single-cardinality-len">law_single_cardinality_len</a></li>
+</ol></li>
+<li><a href="#conformance-top"><span class="nav-pkg">conformance</span><span class="nav-route">moonbitstack/moonpgq/conformance</span></a><ol class="sub">
+</ol></li>
+          </ol>
+        </nav>
+      </aside>
+      <article class="api-body">
+<section class="api-package" id="moonpgq-top">
+<header class="package-head"><span class="eyebrow">Package 01 / 08</span><h2>moonpgq</h2><p class="route"><code>moonbitstack/moonpgq</code></p><p>Values, elements, the store contract, the traversal plan and the step engine. Everything the language front ends and stores share lives here.</p></header>
+<article class="api-entry api-type" id="moonpgq-by">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">By</span><a class="anchor-link" href="#moonpgq-by" aria-label="Link to By">#</a></h3>
+<p>How a step maps a value before it uses it: a property key, a traversal, a token or a map column. <code>by()</code> with no argument is the identity, which is what an absent <code>By</code> means.</p>
+<pre class="sig"><code>pub(all) struct By {</code></pre>
+<ul class="members"><li><code>key : String?</code><small>A property key read from the current element.</small></li><li><code>traversal : Traversal?</code><small>A nested traversal whose first result is used.</small></li><li><code>token : Token?</code><small>A token such as `id`, `label` or `key`.</small></li><li><code>column : Column?</code><small>A column of the current map, keys or values.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-by-identity">
+<h4><code>By::identity</code><a class="anchor-link" href="#moonpgq-by-identity" aria-label="Link to By::identity">#</a></h4>
+<p>A <code>by()</code> that leaves the current value unchanged.</p>
+<pre class="sig"><code>pub fn By::identity() -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-by-of-column">
+<h4><code>By::of_column</code><a class="anchor-link" href="#moonpgq-by-of-column" aria-label="Link to By::of_column">#</a></h4>
+<p>Selects keys or values from a map value.</p>
+<pre class="sig"><code>pub fn By::of_column(Column) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-by-of-key">
+<h4><code>By::of_key</code><a class="anchor-link" href="#moonpgq-by-of-key" aria-label="Link to By::of_key">#</a></h4>
+<p>Reads a property by key from the current element.</p>
+<pre class="sig"><code>pub fn By::of_key(String) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-by-of-token">
+<h4><code>By::of_token</code><a class="anchor-link" href="#moonpgq-by-of-token" aria-label="Link to By::of_token">#</a></h4>
+<p>Reads a token such as the id or label.</p>
+<pre class="sig"><code>pub fn By::of_token(Token) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-by-of-traversal">
+<h4><code>By::of_traversal</code><a class="anchor-link" href="#moonpgq-by-of-traversal" aria-label="Link to By::of_traversal">#</a></h4>
+<p>Uses the first result of a nested traversal.</p>
+<pre class="sig"><code>pub fn By::of_traversal(Traversal) -&gt; Self</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-cardinality">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Cardinality</span><a class="anchor-link" href="#moonpgq-cardinality" aria-label="Link to Cardinality">#</a></h3>
+<p>How <code>property()</code> stores a value: replacing the key's value, adding a value, or adding it only when the key is empty.</p>
+<pre class="sig"><code>pub(all) enum Cardinality {</code></pre>
+<ul class="members"><li><code>Single</code><small>One value per key; a new write replaces the old value.</small></li><li><code>List</code><small>Any number of values per key, kept in insertion order.</small></li><li><code>Set</code><small>Any number of values per key, without duplicates.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-choose">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Choose</span><a class="anchor-link" href="#moonpgq-choose" aria-label="Link to Choose">#</a></h3>
+<p>The state a <code>choose()</code> step needs. Exactly one of <code>predicate</code>, <code>choice</code> and <code>on</code> is set; <code>options</code> carries <code>option()</code> branches keyed by value.</p>
+<pre class="sig"><code>pub(all) struct Choose {</code></pre>
+<ul class="members"><li><code>predicate : Predicate?</code><small>A predicate that picks between the two branches.</small></li><li><code>choice : Traversal?</code><small>A nested traversal evaluated as the condition.</small></li><li><code>on : By?</code><small>The `by()` modulator applied before the choice.</small></li><li><code>then : Traversal?</code><small>The branch taken when the condition holds.</small></li><li><code>otherwise : Traversal?</code><small>The branch taken when the condition fails.</small></li><li><code>options : Array[(OptionKey, Traversal)]</code><small>Traversal options keyed by a constant or predicate.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-choose-of-predicate">
+<h4><code>Choose::of_predicate</code><a class="anchor-link" href="#moonpgq-choose-of-predicate" aria-label="Link to Choose::of_predicate">#</a></h4>
+<p>Builds a choice on a predicate.</p>
+<pre class="sig"><code>pub fn Choose::of_predicate(Predicate) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-choose-of-traversal">
+<h4><code>Choose::of_traversal</code><a class="anchor-link" href="#moonpgq-choose-of-traversal" aria-label="Link to Choose::of_traversal">#</a></h4>
+<p>Builds a choice on a nested traversal.</p>
+<pre class="sig"><code>pub fn Choose::of_traversal(Traversal) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-choose-of-value">
+<h4><code>Choose::of_value</code><a class="anchor-link" href="#moonpgq-choose-of-value" aria-label="Link to Choose::of_value">#</a></h4>
+<p>Builds a choice on a <code>by()</code> value.</p>
+<pre class="sig"><code>pub fn Choose::of_value(By) -&gt; Self</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-column">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Column</span><a class="anchor-link" href="#moonpgq-column" aria-label="Link to Column">#</a></h3>
+<p>Which half of a map a step reads.</p>
+<pre class="sig"><code>pub(all) enum Column {</code></pre>
+<ul class="members"><li><code>Keys</code><small>The keys of a map value.</small></li><li><code>Values</code><small>The values of a map value.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-comparator">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Comparator</span><a class="anchor-link" href="#moonpgq-comparator" aria-label="Link to Comparator">#</a></h3>
+<p>One <code>by()</code> of a barrier step: how to read the value and which order to sort in.</p>
+<pre class="sig"><code>pub(all) struct Comparator {</code></pre>
+<ul class="members"><li><code>by : By</code><small>The `by()` modulator that produces the sort key.</small></li><li><code>order : Order</code><small>Ascending, descending or shuffled order.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-comparator-of">
+<h4><code>Comparator::of</code><a class="anchor-link" href="#moonpgq-comparator-of" aria-label="Link to Comparator::of">#</a></h4>
+<p>Builds a comparator from a <code>by()</code> modulator.</p>
+<pre class="sig"><code>pub fn Comparator::of(By) -&gt; Self</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-ctx">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Ctx</span><a class="anchor-link" href="#moonpgq-ctx" aria-label="Link to Ctx">#</a></h3>
+<p>The state one query runs in: the graph, the side effects steps have written, and the scratch a repeat needs.</p>
+<pre class="sig"><code>pub struct Ctx</code></pre>
+</article>
+<article class="api-entry api-type" id="moonpgq-direction">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Direction</span><a class="anchor-link" href="#moonpgq-direction" aria-label="Link to Direction">#</a></h3>
+<p>Which way an adjacency step walks.</p>
+<pre class="sig"><code>pub(all) enum Direction {</code></pre>
+<ul class="members"><li><code>Out</code><small>Follows outgoing edges.</small></li><li><code>In</code><small>Follows incoming edges.</small></li><li><code>Both</code><small>Follows edges in either direction.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-edge">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Edge</span><a class="anchor-link" href="#moonpgq-edge" aria-label="Link to Edge">#</a></h3>
+<p>An edge of a property graph, with the ids of the vertices at its ends.</p>
+<pre class="sig"><code>pub struct Edge</code></pre>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-edge-equals">
+<h4><code>Edge::equals</code><a class="anchor-link" href="#moonpgq-edge-equals" aria-label="Link to Edge::equals">#</a></h4>
+<p>True when both edges belong to the same graph and have the same id.</p>
+<pre class="sig"><code>pub fn Edge::equals(Self, Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-graph">
+<h4><code>Edge::graph</code><a class="anchor-link" href="#moonpgq-edge-graph" aria-label="Link to Edge::graph">#</a></h4>
+<p>The graph this edge belongs to.</p>
+<pre class="sig"><code>pub fn Edge::graph(Self) -&gt; &amp;Graph</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-id">
+<h4><code>Edge::id</code><a class="anchor-link" href="#moonpgq-edge-id" aria-label="Link to Edge::id">#</a></h4>
+<p>The edge id.</p>
+<pre class="sig"><code>pub fn Edge::id(Self) -&gt; Value</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-in-id">
+<h4><code>Edge::in_id</code><a class="anchor-link" href="#moonpgq-edge-in-id" aria-label="Link to Edge::in_id">#</a></h4>
+<p>The id of the vertex the edge ends at.</p>
+<pre class="sig"><code>pub fn Edge::in_id(Self) -&gt; Value</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-in-vertex">
+<h4><code>Edge::in_vertex</code><a class="anchor-link" href="#moonpgq-edge-in-vertex" aria-label="Link to Edge::in_vertex">#</a></h4>
+<p>The vertex at the in end, if it exists.</p>
+<pre class="sig"><code>pub fn Edge::in_vertex(Self) -&gt; Vertex?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-key">
+<h4><code>Edge::key</code><a class="anchor-link" href="#moonpgq-edge-key" aria-label="Link to Edge::key">#</a></h4>
+<p>The edge id rendered as text.</p>
+<pre class="sig"><code>pub fn Edge::key(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-label">
+<h4><code>Edge::label</code><a class="anchor-link" href="#moonpgq-edge-label" aria-label="Link to Edge::label">#</a></h4>
+<p>The edge label.</p>
+<pre class="sig"><code>pub fn Edge::label(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-new">
+<h4><code>Edge::new</code><a class="anchor-link" href="#moonpgq-edge-new" aria-label="Link to Edge::new">#</a></h4>
+<p>Creates an edge handle for a graph and an id.</p>
+<pre class="sig"><code>pub fn Edge::new(&amp;Graph, Value, String, Value, Value) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-out-id">
+<h4><code>Edge::out_id</code><a class="anchor-link" href="#moonpgq-edge-out-id" aria-label="Link to Edge::out_id">#</a></h4>
+<p>The id of the vertex the edge starts at.</p>
+<pre class="sig"><code>pub fn Edge::out_id(Self) -&gt; Value</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-out-vertex">
+<h4><code>Edge::out_vertex</code><a class="anchor-link" href="#moonpgq-edge-out-vertex" aria-label="Link to Edge::out_vertex">#</a></h4>
+<p>The vertex at the out end, if it exists.</p>
+<pre class="sig"><code>pub fn Edge::out_vertex(Self) -&gt; Vertex?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-properties">
+<h4><code>Edge::properties</code><a class="anchor-link" href="#moonpgq-edge-properties" aria-label="Link to Edge::properties">#</a></h4>
+<p>Every property in insertion order, with all values of a multi-valued key.</p>
+<pre class="sig"><code>pub fn Edge::properties(Self) -&gt; Array[(String, Array[Value])]</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-property">
+<h4><code>Edge::property</code><a class="anchor-link" href="#moonpgq-edge-property" aria-label="Link to Edge::property">#</a></h4>
+<p>The first value of a property, or <code>None</code> when it is absent.</p>
+<pre class="sig"><code>pub fn Edge::property(Self, String) -&gt; Value?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-to-text">
+<h4><code>Edge::to_text</code><a class="anchor-link" href="#moonpgq-edge-to-text" aria-label="Link to Edge::to_text">#</a></h4>
+<p>Renders the edge as <code>e[id]</code>.</p>
+<pre class="sig"><code>pub fn Edge::to_text(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-edge-values">
+<h4><code>Edge::values</code><a class="anchor-link" href="#moonpgq-edge-values" aria-label="Link to Edge::values">#</a></h4>
+<p>Every value of a property key.</p>
+<pre class="sig"><code>pub fn Edge::values(Self, String) -&gt; Array[Value]</code></pre>
+</div>
+</div>
+<p>Implements <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-element">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Element</span><a class="anchor-link" href="#moonpgq-element" aria-label="Link to Element">#</a></h3>
+<p>A vertex or an edge, for the steps that accept either.</p>
+<pre class="sig"><code>pub(all) enum Element {</code></pre>
+<ul class="members"><li><code>Vertex(Vertex)</code><small>A vertex element.</small></li><li><code>Edge(Edge)</code><small>An edge element.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-element-id">
+<h4><code>Element::id</code><a class="anchor-link" href="#moonpgq-element-id" aria-label="Link to Element::id">#</a></h4>
+<p>The element id.</p>
+<pre class="sig"><code>pub fn Element::id(Self) -&gt; Value</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-key">
+<h4><code>Element::key</code><a class="anchor-link" href="#moonpgq-element-key" aria-label="Link to Element::key">#</a></h4>
+<p>The id rendered as text.</p>
+<pre class="sig"><code>pub fn Element::key(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-label">
+<h4><code>Element::label</code><a class="anchor-link" href="#moonpgq-element-label" aria-label="Link to Element::label">#</a></h4>
+<p>The element label.</p>
+<pre class="sig"><code>pub fn Element::label(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-properties">
+<h4><code>Element::properties</code><a class="anchor-link" href="#moonpgq-element-properties" aria-label="Link to Element::properties">#</a></h4>
+<p>Every property of the element in insertion order.</p>
+<pre class="sig"><code>pub fn Element::properties(Self) -&gt; Array[(String, Array[Value])]</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-property">
+<h4><code>Element::property</code><a class="anchor-link" href="#moonpgq-element-property" aria-label="Link to Element::property">#</a></h4>
+<p>The first value of a property key, if any.</p>
+<pre class="sig"><code>pub fn Element::property(Self, String) -&gt; Value?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-to-text">
+<h4><code>Element::to_text</code><a class="anchor-link" href="#moonpgq-element-to-text" aria-label="Link to Element::to_text">#</a></h4>
+<p>Renders the element the way results display it.</p>
+<pre class="sig"><code>pub fn Element::to_text(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-element-to-value">
+<h4><code>Element::to_value</code><a class="anchor-link" href="#moonpgq-element-to-value" aria-label="Link to Element::to_value">#</a></h4>
+<p>Wraps the element back into a <code>Value</code>.</p>
+<pre class="sig"><code>pub fn Element::to_value(Self) -&gt; Value</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-has">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Has</span><a class="anchor-link" href="#moonpgq-has" aria-label="Link to Has">#</a></h3>
+<p>What <code>has()</code> looks for on an element: the property key and the test applied to each of its values.</p>
+<pre class="sig"><code>pub(all) struct Has {</code></pre>
+<ul class="members"><li><code>key : String</code><small>The property key the predicate reads.</small></li><li><code>predicate : Predicate</code><small>The predicate the property value must satisfy.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-optionkey">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">OptionKey</span><a class="anchor-link" href="#moonpgq-optionkey" aria-label="Link to OptionKey">#</a></h3>
+<p>What an <code>option()</code> of <code>choose()</code> matches: one value, one predicate, or the branch taken when nothing else matched.</p>
+<pre class="sig"><code>pub(all) enum OptionKey {</code></pre>
+<ul class="members"><li><code>Value(Value)</code><small>Matches a constant value.</small></li><li><code>Predicate(Predicate)</code><small>Matches a predicate.</small></li><li><code>Default</code><small>The fallback branch.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-optionkey-to-text">
+<h4><code>OptionKey::to_text</code><a class="anchor-link" href="#moonpgq-optionkey-to-text" aria-label="Link to OptionKey::to_text">#</a></h4>
+<p>Renders the option key for diagnostics.</p>
+<pre class="sig"><code>pub fn OptionKey::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-order">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Order</span><a class="anchor-link" href="#moonpgq-order" aria-label="Link to Order">#</a></h3>
+<p>The order a comparator sorts in.</p>
+<pre class="sig"><code>pub(all) enum Order {</code></pre>
+<ul class="members"><li><code>Asc</code><small>Ascending order.</small></li><li><code>Desc</code><small>Descending order.</small></li><li><code>Shuffle</code><small>Shuffled order, seeded by the runtime.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-outcome">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Outcome</span><a class="anchor-link" href="#moonpgq-outcome" aria-label="Link to Outcome">#</a></h3>
+<p>What a query returns: the results and the side effects that were not capped.</p>
+<pre class="sig"><code>pub(all) struct Outcome {</code></pre>
+<ul class="members"><li><code>values : Array[Value]</code><small>The result values of the traversal.</small></li><li><code>side_effects : Array[(String, Value)]</code><small>Side effects that were not capped, in name order.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-path">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Path</span><a class="anchor-link" href="#moonpgq-path" aria-label="Link to Path">#</a></h3>
+<p>The walk a traverser took, one value per step that changed it.</p>
+<pre class="sig"><code>pub struct Path</code></pre>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-path-at">
+<h4><code>Path::at</code><a class="anchor-link" href="#moonpgq-path-at" aria-label="Link to Path::at">#</a></h4>
+<p>The object at an index, if the path is that long.</p>
+<pre class="sig"><code>pub fn Path::at(Self, Int32) -&gt; Value?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-path-new">
+<h4><code>Path::new</code><a class="anchor-link" href="#moonpgq-path-new" aria-label="Link to Path::new">#</a></h4>
+<p>Creates a path from its objects.</p>
+<pre class="sig"><code>pub fn Path::new(Array[Value]) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-path-objects">
+<h4><code>Path::objects</code><a class="anchor-link" href="#moonpgq-path-objects" aria-label="Link to Path::objects">#</a></h4>
+<p>The path objects, from first to last.</p>
+<pre class="sig"><code>pub fn Path::objects(Self) -&gt; Array[Value]</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-path-size">
+<h4><code>Path::size</code><a class="anchor-link" href="#moonpgq-path-size" aria-label="Link to Path::size">#</a></h4>
+<p>How many objects the path holds.</p>
+<pre class="sig"><code>pub fn Path::size(Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-path-to-text">
+<h4><code>Path::to_text</code><a class="anchor-link" href="#moonpgq-path-to-text" aria-label="Link to Path::to_text">#</a></h4>
+<p>Renders the path as <code>path[...]</code>.</p>
+<pre class="sig"><code>pub fn Path::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+<p>Implements <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-pop">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Pop</span><a class="anchor-link" href="#moonpgq-pop" aria-label="Link to Pop">#</a></h3>
+<p>Which value of a labelled step a select reads.</p>
+<pre class="sig"><code>pub(all) enum Pop {</code></pre>
+<ul class="members"><li><code>First</code><small>Keep the first binding of a label.</small></li><li><code>Last</code><small>Keep the last binding of a label.</small></li><li><code>All</code><small>Keep every binding of a label as a list.</small></li><li><code>Mixed</code><small>Keep every binding that is not a single value.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-predicate">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Predicate</span><a class="anchor-link" href="#moonpgq-predicate" aria-label="Link to Predicate">#</a></h3>
+<p>A test on one value, as <code>has()</code> and <code>is()</code> take it.</p>
+<pre class="sig"><code>pub(all) enum Predicate {</code></pre>
+<ul class="members"><li><code>Equal(Value)</code><small>Matches values equal to the operand.</small></li><li><code>NotEqual(Value)</code><small>Matches values not equal to the operand.</small></li><li><code>Less(Value)</code><small>Matches values less than the operand.</small></li><li><code>LessEqual(Value)</code><small>Matches values less than or equal to the operand.</small></li><li><code>Greater(Value)</code><small>Matches values greater than the operand.</small></li><li><code>GreaterEqual(Value)</code><small>Matches values greater than or equal to the operand.</small></li><li><code>Between(Value, Value)</code><small>Matches values inside an inclusive range.</small></li><li><code>Inside(Value, Value)</code><small>Matches values inside an exclusive range.</small></li><li><code>Outside(Value, Value)</code><small>Matches values outside an inclusive range.</small></li><li><code>Within(Array[Value])</code><small>Matches values in the given collection.</small></li><li><code>Without(Array[Value])</code><small>Matches values not in the given collection.</small></li><li><code>StartingWith(String)</code><small>Matches text with the given prefix.</small></li><li><code>EndingWith(String)</code><small>Matches text with the given suffix.</small></li><li><code>Containing(String)</code><small>Matches text containing the substring.</small></li><li><code>NotStartingWith(String)</code><small>Matches text without the given prefix.</small></li><li><code>NotEndingWith(String)</code><small>Matches text without the given suffix.</small></li><li><code>NotContaining(String)</code><small>Matches text not containing the substring.</small></li><li><code>And(Predicate, Predicate)</code><small>Matches when both predicates hold.</small></li><li><code>Or(Predicate, Predicate)</code><small>Matches when either predicate holds.</small></li><li><code>Not(Predicate)</code><small>Matches when the inner predicate fails.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-predicate-accepts">
+<h4><code>Predicate::accepts</code><a class="anchor-link" href="#moonpgq-predicate-accepts" aria-label="Link to Predicate::accepts">#</a></h4>
+<p>Tests a value against the predicate.</p>
+<pre class="sig"><code>pub fn Predicate::accepts(Self, Value) -&gt; Bool</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-property">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Property</span><a class="anchor-link" href="#moonpgq-property" aria-label="Link to Property">#</a></h3>
+<p>One property of an element: the key and one of its values.</p>
+<pre class="sig"><code>pub struct Property</code></pre>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-property-key">
+<h4><code>Property::key</code><a class="anchor-link" href="#moonpgq-property-key" aria-label="Link to Property::key">#</a></h4>
+<p>The property key.</p>
+<pre class="sig"><code>pub fn Property::key(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-property-new">
+<h4><code>Property::new</code><a class="anchor-link" href="#moonpgq-property-new" aria-label="Link to Property::new">#</a></h4>
+<p>Creates a property key and value pair.</p>
+<pre class="sig"><code>pub fn Property::new(String, Value) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-property-to-text">
+<h4><code>Property::to_text</code><a class="anchor-link" href="#moonpgq-property-to-text" aria-label="Link to Property::to_text">#</a></h4>
+<p>Renders the property as <code>p[key-&gt;value]</code>.</p>
+<pre class="sig"><code>pub fn Property::to_text(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-property-value">
+<h4><code>Property::value</code><a class="anchor-link" href="#moonpgq-property-value" aria-label="Link to Property::value">#</a></h4>
+<p>The property value.</p>
+<pre class="sig"><code>pub fn Property::value(Self) -&gt; Value</code></pre>
+</div>
+</div>
+<p>Implements <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-refused">
+<h3><span class="badge badge-error">error</span><span class="entry-name">Refused</span><a class="anchor-link" href="#moonpgq-refused" aria-label="Link to Refused">#</a></h3>
+<p>Why a query was refused: a text that does not parse, a step this engine does not implement, a value of the wrong type, or a write against a read-only store.</p>
+<pre class="sig"><code>pub(all) suberror Refused {</code></pre>
+<ul class="members"><li><code>Malformed(Int32, String, String)</code><small>A parse failure: the offset in the query, what was found there, what was expected.</small></li><li><code>Unsupported(String, String)</code><small>A step or literal the engine does not implement.</small></li><li><code>Mismatch(String, String, String)</code><small>A step was given a value it cannot work with: the step name, what it got, what it wanted.</small></li><li><code>NotWritable(String)</code><small>A write against a store that does not accept writes.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-refused-to-text">
+<h4><code>Refused::to_text</code><a class="anchor-link" href="#moonpgq-refused-to-text" aria-label="Link to Refused::to_text">#</a></h4>
+<p>Renders the refusal for diagnostics and tests.</p>
+<pre class="sig"><code>pub fn Refused::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+<p>Implements <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-repeat">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Repeat</span><a class="anchor-link" href="#moonpgq-repeat" aria-label="Link to Repeat">#</a></h3>
+<p>The state a <code>repeat()</code> step needs.</p>
+<pre class="sig"><code>pub(all) struct Repeat {</code></pre>
+<ul class="members"><li><code>body : Traversal</code><small>The traversal run on each round.</small></li><li><code>until : Traversal?</code><small>The traversal that stops the loop when it yields a result.</small></li><li><code>until_first : Bool</code><small>True when `until()` was written before `repeat()`: the body runs before the test, so a step is taken even when the test already holds.</small></li><li><code>emit : Traversal?</code><small>The traversal that emits results during the loop.</small></li><li><code>emit_first : Bool</code><small>Whether `emit` also checks the starting value.</small></li><li><code>times : Int64?</code><small>The fixed number of rounds, if any.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-repeat-of">
+<h4><code>Repeat::of</code><a class="anchor-link" href="#moonpgq-repeat-of" aria-label="Link to Repeat::of">#</a></h4>
+<p>Starts a <code>repeat</code> step over a body traversal.</p>
+<pre class="sig"><code>pub fn Repeat::of(Traversal) -&gt; Self</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-scope">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Scope</span><a class="anchor-link" href="#moonpgq-scope" aria-label="Link to Scope">#</a></h3>
+<p>Whether a step works on the whole stream or on each value on its own.</p>
+<pre class="sig"><code>pub(all) enum Scope {</code></pre>
+<ul class="members"><li><code>Global</code><small>Applies the step across the whole traversal.</small></li><li><code>Local</code><small>Applies the step to each traverser separately.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-selectkey">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">SelectKey</span><a class="anchor-link" href="#moonpgq-selectkey" aria-label="Link to SelectKey">#</a></h3>
+<p>One key of a <code>select()</code>: a label, or a column of the map being read.</p>
+<pre class="sig"><code>pub(all) enum SelectKey {</code></pre>
+<ul class="members"><li><code>Name(String)</code><small>Selects a label by name.</small></li><li><code>Column(Column)</code><small>Selects the keys or values of a map.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-selectkey-to-text">
+<h4><code>SelectKey::to_text</code><a class="anchor-link" href="#moonpgq-selectkey-to-text" aria-label="Link to SelectKey::to_text">#</a></h4>
+<p>Renders the select key.</p>
+<pre class="sig"><code>pub fn SelectKey::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-standard">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Standard</span><a class="anchor-link" href="#moonpgq-standard" aria-label="Link to Standard">#</a></h3>
+<p>The executor this module ships: the step machine in <code>engine.mbt</code> and the files beside it.</p>
+<pre class="sig"><code>pub struct Standard</code></pre>
+<p>Implements <code>Executor</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-step">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Step</span><a class="anchor-link" href="#moonpgq-step" aria-label="Link to Step">#</a></h3>
+<p>One step of a traversal. A traversal is the query plan: the parser, the embedded builder and the openCypher planner all produce steps, and the executor walks them over a stream of traversers. Adding a step therefore means adding one variant here and one case in the engine, never a second plan representation.</p>
+<pre class="sig"><code>pub(all) enum Step {</code></pre>
+<ul class="members"><li><code>Vertices(Array[Value])</code><small>`V(ids)`: start from vertices, all of them when no id is given.</small></li><li><code>Edges(Array[Value])</code><small>`E(ids)`.</small></li><li><code>AddVertex(String, Array[(String, Value)])</code><small>`addV`: add a vertex with a label and properties.</small></li><li><code>AddEdge(String, Array[(String, Value)], By?, By?)</code><small>`addE`: add an edge between two vertices.</small></li><li><code>Out(Array[String])</code><small>`out`: move along outgoing edges with the given labels.</small></li><li><code>In(Array[String])</code><small>`in`: move along incoming edges with the given labels.</small></li><li><code>Both(Array[String])</code><small>`both`: move along edges in either direction.</small></li><li><code>OutEdges(Array[String])</code><small>`outE`: move to outgoing edges.</small></li><li><code>InEdges(Array[String])</code><small>`inE`: move to incoming edges.</small></li><li><code>BothEdges(Array[String])</code><small>`bothE`: move to edges in either direction.</small></li><li><code>OutVertex</code><small>`outV`: move from an edge to its out vertex.</small></li><li><code>InVertex</code><small>`inV`: move from an edge to its in vertex.</small></li><li><code>BothVertices</code><small>`bothV`: move from an edge to both endpoints.</small></li><li><code>OtherVertex</code><small>`otherV`: move from an edge to the endpoint not used to reach it.</small></li><li><code>HasLabel(Array[String])</code><small>`hasLabel`: keep elements carrying one of the labels.</small></li><li><code>HasId(Array[Value])</code><small>`hasId`: keep elements with one of the ids.</small></li><li><code>HasKey(Array[String])</code><small>`hasKey`: keep elements that have one of the property keys.</small></li><li><code>HasValue(Array[Value])</code><small>`hasValue`: keep elements that have one of the property values.</small></li><li><code>Has(Has)</code><small>`has`: keep elements whose property satisfies a predicate.</small></li><li><code>HasNot(Array[String])</code><small>`hasNot`: keep elements without the given property keys.</small></li><li><code>Values(Array[String])</code><small>`values`: emit the values of the given properties.</small></li><li><code>ValueMap(Array[String], Array[By], Bool)</code><small>`valueMap`: emit a map of property values for each element.</small></li><li><code>ElementMap(Array[String], Array[By])</code><small>`elementMap`: emit a map of ids, labels and property values.</small></li><li><code>PropertyMap(Array[String], Array[By])</code><small>`propertyMap`: emit a map of property values by key.</small></li><li><code>Properties(Array[String], Array[By])</code><small>`properties`: emit the property entries of each element.</small></li><li><code>ElementKey</code><small>`key`: emit the key of a property entry.</small></li><li><code>ElementValue</code><small>`value`: emit the value of a property entry.</small></li><li><code>ElementLabel</code><small>`label`: emit the label of an element or property.</small></li><li><code>ElementId</code><small>`id`: emit the id of an element.</small></li><li><code>Count(Scope)</code><small>`count`: count the traversers, globally or locally.</small></li><li><code>Sum(Scope, Array[By])</code><small>`sum`: sum numeric values, globally or locally.</small></li><li><code>Mean(Scope, Array[By])</code><small>`mean`: average numeric values, globally or locally.</small></li><li><code>Max(Scope, Array[By])</code><small>`max`: keep the largest value.</small></li><li><code>Min(Scope, Array[By])</code><small>`min`: keep the smallest value.</small></li><li><code>Fold(Scope)</code><small>`fold`: collect every traverser into one list.</small></li><li><code>Unfold</code><small>`unfold`: split a list or map back into values.</small></li><li><code>Limit(Int64, Scope)</code><small>`limit`: keep at most this many traversers.</small></li><li><code>Skip(Int64, Scope)</code><small>`skip`: drop this many leading traversers.</small></li><li><code>Range(Int64, Int64, Scope)</code><small>`range`: keep traversers between two indices.</small></li><li><code>Tail(Int64, Scope)</code><small>`tail`: keep the last few traversers.</small></li><li><code>Dedup(Array[String], Array[By], Scope)</code><small>`dedup`: drop repeated values, optionally by labels or a modulator.</small></li><li><code>Order(Scope, Array[Comparator])</code><small>`order`: sort traversers by the given comparators.</small></li><li><code>Group(String?, Array[Comparator])</code><small>`group`: group values by a key and reduce each group.</small></li><li><code>GroupCount(String?, By?)</code><small>`groupCount`: count values per key.</small></li><li><code>Cap(Array[String])</code><small>`cap`: emit the stored value of a side-effect key.</small></li><li><code>PathStep(Array[By], By?, By?)</code><small>`path`: emit the walk with the chosen modulators.</small></li><li><code>SimplePath</code><small>`simplePath`: keep traversers that never revisited an object.</small></li><li><code>CyclicPath</code><small>`cyclicPath`: keep traversers that revisited an object.</small></li><li><code>Select(Array[SelectKey], Array[By], Pop)</code><small>`select`: emit labelled values or map columns.</small></li><li><code>WhereStep(WhereKind)</code><small>`where`: keep traversers whose condition holds.</small></li><li><code>FilterStep(Traversal)</code><small>`filter`: keep traversers whose nested traversal yields a result.</small></li><li><code>NotStep(Traversal)</code><small>`not`: keep traversers whose nested traversal yields nothing.</small></li><li><code>AndStep(Array[Traversal])</code><small>`and`: keep traversers when every inner traversal yields a result.</small></li><li><code>OrStep(Array[Traversal])</code><small>`or`: keep traversers when some inner traversal yields a result.</small></li><li><code>Is(Predicate)</code><small>`is`: keep traversers satisfying the predicate.</small></li><li><code>Constant(Value)</code><small>`constant`: replace each traverser with a fixed value.</small></li><li><code>MapStep(Traversal, Scope)</code><small>`map`: replace each traverser with the first result of a traversal.</small></li><li><code>FlatMapStep(Traversal)</code><small>`flatMap`: replace each traverser with every result of a traversal.</small></li><li><code>LocalStep(Traversal)</code><small>`local`: run a traversal independently on each traverser.</small></li><li><code>RepeatStep(Repeat)</code><small>`repeat`: loop a traversal until `until`, `emit` or `times` stops it.</small></li><li><code>Coalesce(Array[Traversal])</code><small>`coalesce`: run the inner traversals until one yields a result.</small></li><li><code>OptionalStep(Traversal)</code><small>`optional`: run an inner traversal but keep the traverser when it yields nothing.</small></li><li><code>Union(Array[Traversal])</code><small>`union`: merge the results of several inner traversals.</small></li><li><code>ChooseStep(Choose)</code><small>`choose`: branch between traversals on a condition.</small></li><li><code>Inject(Array[Value])</code><small>`inject`: prepend fixed values to the traversers.</small></li><li><code>Aggregate(String, Scope, By?)</code><small>`aggregate`: add traversers to a side-effect collection.</small></li><li><code>Store(String, Scope, By?)</code><small>`store`: lazily add traversers to a side-effect collection.</small></li><li><code>SideEffect(Traversal)</code><small>`sideEffect`: run an inner traversal and keep the traverser.</small></li><li><code>Project(Array[String], Array[By])</code><small>`project`: emit a map with a key for each modulator.</small></li><li><code>Sample(Int64, Scope)</code><small>`sample`: keep each traverser with a probability.</small></li><li><code>Loops</code><small>`loops`: emit the current loop count of a repeat.</small></li><li><code>Drop</code><small>`drop`: drop the current element and keep the traverser.</small></li><li><code>PropertyStep(String, Value, Cardinality)</code><small>`property`: write a property on the current element.</small></li><li><code>As(String)</code><small>`as`: bind the current traverser to a label.</small></li><li><code>Identity</code><small>`identity`: leave each traverser unchanged.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-step-to-text">
+<h4><code>Step::to_text</code><a class="anchor-link" href="#moonpgq-step-to-text" aria-label="Link to Step::to_text">#</a></h4>
+<p>Renders the step in Gremlin text form.</p>
+<pre class="sig"><code>pub fn Step::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-token">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Token</span><a class="anchor-link" href="#moonpgq-token" aria-label="Link to Token">#</a></h3>
+<p>The token steps and <code>valueMap(true)</code> use to name an element's parts.</p>
+<pre class="sig"><code>pub(all) enum Token {</code></pre>
+<ul class="members"><li><code>Id</code><small>The id token.</small></li><li><code>Label</code><small>The label token.</small></li><li><code>Key</code><small>The key token.</small></li><li><code>Value</code><small>The value token.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-traversal">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Traversal</span><a class="anchor-link" href="#moonpgq-traversal" aria-label="Link to Traversal">#</a></h3>
+<p>A sequence of steps: the query plan for one traversal.</p>
+<pre class="sig"><code>pub(all) struct Traversal {</code></pre>
+<ul class="members"><li><code>steps : Array[Step]</code><small>The steps of the plan, in execution order.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-traversal-is-empty">
+<h4><code>Traversal::is_empty</code><a class="anchor-link" href="#moonpgq-traversal-is-empty" aria-label="Link to Traversal::is_empty">#</a></h4>
+<p>True when the plan has no steps.</p>
+<pre class="sig"><code>pub fn Traversal::is_empty(Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-traversal-new">
+<h4><code>Traversal::new</code><a class="anchor-link" href="#moonpgq-traversal-new" aria-label="Link to Traversal::new">#</a></h4>
+<p>Creates an empty traversal.</p>
+<pre class="sig"><code>pub fn Traversal::new() -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-traversal-of">
+<h4><code>Traversal::of</code><a class="anchor-link" href="#moonpgq-traversal-of" aria-label="Link to Traversal::of">#</a></h4>
+<p>Creates a traversal from a list of steps.</p>
+<pre class="sig"><code>pub fn Traversal::of(Array[Step]) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-traversal-size">
+<h4><code>Traversal::size</code><a class="anchor-link" href="#moonpgq-traversal-size" aria-label="Link to Traversal::size">#</a></h4>
+<p>How many steps the traversal has.</p>
+<pre class="sig"><code>pub fn Traversal::size(Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-traversal-then">
+<h4><code>Traversal::then</code><a class="anchor-link" href="#moonpgq-traversal-then" aria-label="Link to Traversal::then">#</a></h4>
+<p>Appends a step and returns the traversal, so a traversal reads in step order.</p>
+<pre class="sig"><code>pub fn Traversal::then(Self, Step) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-traversal-to-text">
+<h4><code>Traversal::to_text</code><a class="anchor-link" href="#moonpgq-traversal-to-text" aria-label="Link to Traversal::to_text">#</a></h4>
+<p>The text form of the plan, for messages and tests. It is not the Gremlin someone wrote: the parser has already resolved abbreviations.</p>
+<pre class="sig"><code>pub fn Traversal::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-traverser">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Traverser</span><a class="anchor-link" href="#moonpgq-traverser" aria-label="Link to Traverser">#</a></h3>
+<p>One value on its way through the traversal, with the labels it collected and the walk it took.</p>
+<pre class="sig"><code>pub(all) struct Traverser {</code></pre>
+<ul class="members"><li><code>value : Value</code><small>The current value of the traverser.</small></li><li><code>path : Array[Value]</code><small>The values the traverser has visited.</small></li><li><code>labels : Array[(String, Int32, Value)]</code><small>Name, position in the path, value: `select()` reads the value, `path()` with `from()` and `to()` reads the position.</small></li><li><code>loops : Int32</code><small>The loop count of an enclosing repeat.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-traverser-value">
+<h4><code>Traverser::value</code><a class="anchor-link" href="#moonpgq-traverser-value" aria-label="Link to Traverser::value">#</a></h4>
+<p>The current value of the traverser.</p>
+<pre class="sig"><code>pub fn Traverser::value(Self) -&gt; Value</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="moonpgq-value">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Value</span><a class="anchor-link" href="#moonpgq-value" aria-label="Link to Value">#</a></h3>
+<p>Everything a traversal carries: property values, element ids and results. A traversal is untyped, so one value type covers numbers, text, collections and graph elements rather than making every step generic over the result type the way a host-language library can.</p>
+<pre class="sig"><code>pub(all) enum Value {</code></pre>
+<ul class="members"><li><code>Nil</code><small>Absent: a missing property, or a result that is null by definition.</small></li><li><code>Bool(Bool)</code><small>A boolean value.</small></li><li><code>Int(Int64)</code><small>A 64-bit signed integer value.</small></li><li><code>Double(Double)</code><small>A floating-point value.</small></li><li><code>Text(String)</code><small>A string value.</small></li><li><code>List(Array[Value])</code><small>An ordered list of values.</small></li><li><code>Dict(Array[(Value, Value)])</code><small>Keys keep their insertion order, and may themselves be any value.</small></li><li><code>Entry(Value, Value)</code><small>One key and its value: what `unfold()` of a map produces, and what `select(keys)` and `select(values)` read.</small></li><li><code>Vertex(Vertex)</code><small>A vertex element.</small></li><li><code>Edge(Edge)</code><small>An edge element.</small></li><li><code>Path(Path)</code><small>A walk through the graph.</small></li><li><code>Property(Property)</code><small>A property key and value pair.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-value-as-double">
+<h4><code>Value::as_double</code><a class="anchor-link" href="#moonpgq-value-as-double" aria-label="Link to Value::as_double">#</a></h4>
+<p>The value as a floating point number. Text is not converted: a query that compares text with a number is a mistake, not a coercion.</p>
+<pre class="sig"><code>pub fn Value::as_double(Self) -&gt; Double?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-compare">
+<h4><code>Value::compare</code><a class="anchor-link" href="#moonpgq-value-compare" aria-label="Link to Value::compare">#</a></h4>
+<p>Compares two values in the total order used by <code>order</code>.</p>
+<pre class="sig"><code>pub fn Value::compare(Self, Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-element">
+<h4><code>Value::element</code><a class="anchor-link" href="#moonpgq-value-element" aria-label="Link to Value::element">#</a></h4>
+<p>The element inside the value, if the value is a vertex or edge.</p>
+<pre class="sig"><code>pub fn Value::element(Self) -&gt; Element?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-equals">
+<h4><code>Value::equals</code><a class="anchor-link" href="#moonpgq-value-equals" aria-label="Link to Value::equals">#</a></h4>
+<p>Value equality; elements compare by graph and id, numbers by value.</p>
+<pre class="sig"><code>pub fn Value::equals(Self, Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-is-number">
+<h4><code>Value::is_number</code><a class="anchor-link" href="#moonpgq-value-is-number" aria-label="Link to Value::is_number">#</a></h4>
+<p>True for integer and floating-point values.</p>
+<pre class="sig"><code>pub fn Value::is_number(Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-key">
+<h4><code>Value::key</code><a class="anchor-link" href="#moonpgq-value-key" aria-label="Link to Value::key">#</a></h4>
+<p>A stable key for a value, used where a step has to remember which values it has already seen. Elements compare by graph and id, so two traversers that reached the same vertex are the same key.</p>
+<pre class="sig"><code>pub fn Value::key(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-of-int">
+<h4><code>Value::of_int</code><a class="anchor-link" href="#moonpgq-value-of-int" aria-label="Link to Value::of_int">#</a></h4>
+<p>Wraps an integer as a property value.</p>
+<pre class="sig"><code>pub fn Value::of_int(Int64) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-of-text">
+<h4><code>Value::of_text</code><a class="anchor-link" href="#moonpgq-value-of-text" aria-label="Link to Value::of_text">#</a></h4>
+<p>Copies a string view into a text property value.</p>
+<pre class="sig"><code>pub fn Value::of_text(StringView) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-rank">
+<h4><code>Value::rank</code><a class="anchor-link" href="#moonpgq-value-rank" aria-label="Link to Value::rank">#</a></h4>
+<p>The position of a value's type in the total order that orders results across types: nulls first, then booleans, numbers, text, collections and elements. Ordering is only defined within a type by the language, so the cross-type order is ours to pick; this one matches what a table of results reads like.</p>
+<pre class="sig"><code>pub fn Value::rank(Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-value-to-text">
+<h4><code>Value::to_text</code><a class="anchor-link" href="#moonpgq-value-to-text" aria-label="Link to Value::to_text">#</a></h4>
+<p>The value as text, in the notation the graph formats use: elements as <code>v[id]</code> and <code>e[id]</code>, paths as <code>path[...]</code>, properties as <code>p[key-&gt;value]</code>.</p>
+<pre class="sig"><code>pub fn Value::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+<p>Implements <code>Compare</code>, <code>Eq</code>, <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-vertex">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Vertex</span><a class="anchor-link" href="#moonpgq-vertex" aria-label="Link to Vertex">#</a></h3>
+<p>A vertex of a property graph. The element is a handle: it carries the graph it belongs to and its id, and asks the graph for label and properties. A traversal can therefore move elements through steps without copying them, and a write through one step is visible to the next.</p>
+<pre class="sig"><code>pub struct Vertex</code></pre>
+<div class="method-list">
+<div class="method-entry" id="moonpgq-vertex-equals">
+<h4><code>Vertex::equals</code><a class="anchor-link" href="#moonpgq-vertex-equals" aria-label="Link to Vertex::equals">#</a></h4>
+<p>True when both vertices belong to the same graph and have the same id.</p>
+<pre class="sig"><code>pub fn Vertex::equals(Self, Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-graph">
+<h4><code>Vertex::graph</code><a class="anchor-link" href="#moonpgq-vertex-graph" aria-label="Link to Vertex::graph">#</a></h4>
+<p>The graph this vertex belongs to.</p>
+<pre class="sig"><code>pub fn Vertex::graph(Self) -&gt; &amp;Graph</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-id">
+<h4><code>Vertex::id</code><a class="anchor-link" href="#moonpgq-vertex-id" aria-label="Link to Vertex::id">#</a></h4>
+<p>The vertex id.</p>
+<pre class="sig"><code>pub fn Vertex::id(Self) -&gt; Value</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-key">
+<h4><code>Vertex::key</code><a class="anchor-link" href="#moonpgq-vertex-key" aria-label="Link to Vertex::key">#</a></h4>
+<p>The vertex id rendered as text.</p>
+<pre class="sig"><code>pub fn Vertex::key(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-label">
+<h4><code>Vertex::label</code><a class="anchor-link" href="#moonpgq-vertex-label" aria-label="Link to Vertex::label">#</a></h4>
+<p>The vertex label.</p>
+<pre class="sig"><code>pub fn Vertex::label(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-new">
+<h4><code>Vertex::new</code><a class="anchor-link" href="#moonpgq-vertex-new" aria-label="Link to Vertex::new">#</a></h4>
+<p>Creates a vertex handle for a graph and an id.</p>
+<pre class="sig"><code>pub fn Vertex::new(&amp;Graph, Value, String) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-properties">
+<h4><code>Vertex::properties</code><a class="anchor-link" href="#moonpgq-vertex-properties" aria-label="Link to Vertex::properties">#</a></h4>
+<p>Every property, in insertion order, with all values of a multi-valued key.</p>
+<pre class="sig"><code>pub fn Vertex::properties(Self) -&gt; Array[(String, Array[Value])]</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-property">
+<h4><code>Vertex::property</code><a class="anchor-link" href="#moonpgq-vertex-property" aria-label="Link to Vertex::property">#</a></h4>
+<p>The first value of a property, or <code>None</code> when it is absent.</p>
+<pre class="sig"><code>pub fn Vertex::property(Self, String) -&gt; Value?</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-to-text">
+<h4><code>Vertex::to_text</code><a class="anchor-link" href="#moonpgq-vertex-to-text" aria-label="Link to Vertex::to_text">#</a></h4>
+<p>Renders the vertex as <code>v[id]</code>.</p>
+<pre class="sig"><code>pub fn Vertex::to_text(Self) -&gt; String</code></pre>
+</div>
+<div class="method-entry" id="moonpgq-vertex-values">
+<h4><code>Vertex::values</code><a class="anchor-link" href="#moonpgq-vertex-values" aria-label="Link to Vertex::values">#</a></h4>
+<p>Every value of a property key.</p>
+<pre class="sig"><code>pub fn Vertex::values(Self, String) -&gt; Array[Value]</code></pre>
+</div>
+</div>
+<p>Implements <code>Show</code>.</p>
+</article>
+<article class="api-entry api-type" id="moonpgq-wherekind">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">WhereKind</span><a class="anchor-link" href="#moonpgq-wherekind" aria-label="Link to WhereKind">#</a></h3>
+<p>What <code>where()</code> filters with.</p>
+<pre class="sig"><code>pub(all) enum WhereKind {</code></pre>
+<ul class="members"><li><code>Traversal(Traversal)</code><small>A nested traversal used as the condition.</small></li><li><code>Predicate(Predicate)</code><small>A predicate applied to the current value.</small></li><li><code>Label(String, Predicate)</code><small>`where(&quot;a&quot;, P.eq(&quot;b&quot;))`: compare the value bound to one label with a value or with another label.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-executor">
+<h3><span class="badge badge-trait">trait</span><span class="entry-name">Executor</span><a class="anchor-link" href="#moonpgq-executor" aria-label="Link to Executor">#</a></h3>
+<p>The executor contract: a component that runs a plan against a graph.</p>
+<pre class="sig"><code>pub(open) trait Executor {</code></pre>
+<ul class="members"><li id="moonpgq-executor-execute"><code class="member-sig">fn execute(Self, &amp;Graph, Traversal) -&gt; Outcome raise Refused</code></li></ul>
+</article>
+<article class="api-entry api-type" id="moonpgq-graph">
+<h3><span class="badge badge-trait">trait</span><span class="entry-name">Graph</span><a class="anchor-link" href="#moonpgq-graph" aria-label="Link to Graph">#</a></h3>
+<p>What a query engine needs from a property graph: vertices and edges by id, enumeration, lookup by label and by property value, adjacency in both directions, and the writes that the structural steps perform. A store implements this trait and nothing else is needed: the traversal engine, the Gremlin parser and the openCypher executor are written against the trait, so a store that keeps vertices in a file, in another process or behind a key-value contract plugs in without touching this module. A read-only store raises <code>Refused::NotWritable</code> from the mutating methods. Enumeration order is the store's own; the steps that promise an order sort explicitly.</p>
+<pre class="sig"><code>pub(open) trait Graph {</code></pre>
+<ul class="members"><li id="moonpgq-graph-uid"><code class="member-sig">fn uid(Self) -&gt; UInt64</code><small>Distinguishes one graph from another, so that two vertices with the same id in different graphs are not equal.</small></li><li id="moonpgq-graph-directed"><code class="member-sig">fn directed(Self) -&gt; Bool</code></li><li id="moonpgq-graph-vertex-count"><code class="member-sig">fn vertex_count(Self) -&gt; Int32</code></li><li id="moonpgq-graph-edge-count"><code class="member-sig">fn edge_count(Self) -&gt; Int32</code></li><li id="moonpgq-graph-vertex"><code class="member-sig">fn vertex(Self, Value) -&gt; Vertex?</code></li><li id="moonpgq-graph-edge"><code class="member-sig">fn edge(Self, Value) -&gt; Edge?</code></li><li id="moonpgq-graph-vertices"><code class="member-sig">fn vertices(Self) -&gt; Iter[Vertex]</code></li><li id="moonpgq-graph-edges"><code class="member-sig">fn edges(Self) -&gt; Iter[Edge]</code></li><li id="moonpgq-graph-vertices-with-label"><code class="member-sig">fn vertices_with_label(Self, String) -&gt; Iter[Vertex]</code><small>Vertices carrying the label, in the store&#x27;s order. An empty label string selects vertices without a label.</small></li><li id="moonpgq-graph-vertices-with-property"><code class="member-sig">fn vertices_with_property(Self, String, Value) -&gt; Iter[Vertex]</code><small>Vertices that carry `key` with a value equal to `value`.</small></li><li id="moonpgq-graph-out-edges"><code class="member-sig">fn out_edges(Self, Value, Array[String]) -&gt; Iter[Edge]</code><small>Outgoing edges of the vertex, restricted to the given labels when the array is not empty.</small></li><li id="moonpgq-graph-in-edges"><code class="member-sig">fn in_edges(Self, Value, Array[String]) -&gt; Iter[Edge]</code></li><li id="moonpgq-graph-vertex-properties"><code class="member-sig">fn vertex_properties(Self, Value) -&gt; Array[(String, Array[Value])]</code><small>All properties of the vertex, in insertion order. A key may hold several values.</small></li><li id="moonpgq-graph-edge-properties"><code class="member-sig">fn edge_properties(Self, Value) -&gt; Array[(String, Array[Value])]</code></li><li id="moonpgq-graph-add-vertex"><code class="member-sig">fn add_vertex(Self, String, Value?) -&gt; Vertex</code><small>Adds a vertex. Without an id the store assigns one.</small></li><li id="moonpgq-graph-add-edge"><code class="member-sig">fn add_edge(Self, Value, String, Value, Value?) -&gt; Edge</code><small>Adds an edge between two existing vertices. Without an id the store assigns one.</small></li><li id="moonpgq-graph-put-property"><code class="member-sig">fn put_property(Self, Element, String, Value) -&gt; Unit</code><small>Replaces the values of `key` on the element with this one value.</small></li><li id="moonpgq-graph-append-property"><code class="member-sig">fn append_property(Self, Element, String, Value) -&gt; Unit</code><small>Adds a value to a multi-valued property without dropping the others.</small></li><li id="moonpgq-graph-drop-vertex"><code class="member-sig">fn drop_vertex(Self, Value) -&gt; Unit</code></li><li id="moonpgq-graph-drop-edge"><code class="member-sig">fn drop_edge(Self, Value) -&gt; Unit</code></li><li id="moonpgq-graph-clear"><code class="member-sig">fn clear(Self) -&gt; Unit</code></li><li id="moonpgq-graph-drop-property"><code class="member-sig">fn drop_property(Self, Element, String) -&gt; Unit = _</code><small>Removes `key` from the element&#x27;s properties.</small></li><li id="moonpgq-graph-put-property-cardinality"><code class="member-sig">fn put_property_cardinality(Self, Element, String, Value, Cardinality) -&gt; Unit = _</code><small>Stores `value` under `key` according to `Cardinality`.</small></li></ul>
+</article>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="moonpgq-compare-text">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">compare_text</span><a class="anchor-link" href="#moonpgq-compare-text" aria-label="Link to compare_text">#</a></h4>
+<p>Text compares character by character, as a dictionary does. The order the core library gives strings is by length first, which would put <code>lop</code> before <code>josh</code> and make an ordered result differ from every other implementation.</p>
+<pre class="sig"><code>pub fn compare_text(String, String) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-element-of">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">element_of</span><a class="anchor-link" href="#moonpgq-element-of" aria-label="Link to element_of">#</a></h4>
+<p>The element a value holds, or nothing when the value is not an element.</p>
+<pre class="sig"><code>pub fn element_of(Value) -&gt; Element?</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-find-property">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">find_property</span><a class="anchor-link" href="#moonpgq-find-property" aria-label="Link to find_property">#</a></h4>
+<p>Every value stored under a property key, or nothing when the key is absent.</p>
+<pre class="sig"><code>pub fn find_property(Array[(String, Array[Value])], String) -&gt; Array[Value]?</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-format-double">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">format_double</span><a class="anchor-link" href="#moonpgq-format-double" aria-label="Link to format_double">#</a></h4>
+<p>A double as the number formats print it: an integral value keeps its <code>.0</code> so that <code>1.0</code> does not read back as the integer <code>1</code>.</p>
+<pre class="sig"><code>pub fn format_double(Double) -&gt; String</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-id-of">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">id_of</span><a class="anchor-link" href="#moonpgq-id-of" aria-label="Link to id_of">#</a></h4>
+<p>The id of the element a value holds, for the steps that index by id.</p>
+<pre class="sig"><code>pub fn id_of(Value) -&gt; Value?</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-run">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">run</span><a class="anchor-link" href="#moonpgq-run" aria-label="Link to run">#</a></h4>
+<p>Runs a plan against a graph.</p>
+<pre class="sig"><code>pub fn run(&amp;Graph, Traversal) -&gt; Outcome raise Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-values-of">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">values_of</span><a class="anchor-link" href="#moonpgq-values-of" aria-label="Link to values_of">#</a></h4>
+<p>Runs a plan and returns only its results.</p>
+<pre class="sig"><code>pub fn values_of(&amp;Graph, Traversal) -&gt; Array[Value] raise Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="moonpgq-vertices-of">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">vertices_of</span><a class="anchor-link" href="#moonpgq-vertices-of" aria-label="Link to vertices_of">#</a></h4>
+<p>Every vertex of the graph, or only those carrying the label.</p>
+<pre class="sig"><code>pub fn vertices_of(&amp;Graph, String?) -&gt; Iter[Vertex]</code></pre>
+</article>
+</section>
+<section class="api-package" id="gremlin-top">
+<header class="package-head"><span class="eyebrow">Package 02 / 08</span><h2>gremlin</h2><p class="route"><code>moonbitstack/moonpgq/gremlin</code></p><p>The text form of Gremlin: parse a traversal string into a plan, or run it against a graph.</p></header>
+<article class="api-entry api-type" id="gremlin-arg">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Arg</span><a class="anchor-link" href="#gremlin-arg" aria-label="Link to Arg">#</a></h3>
+<p>One argument of a step, already resolved to the shape the step wants.</p>
+<pre class="sig"><code>pub(all) enum Arg {</code></pre>
+<ul class="members"><li><code>Value(@moonpgq.Value)</code><small>A literal value argument.</small></li><li><code>Trav(@moonpgq.Traversal)</code><small>A nested traversal argument.</small></li><li><code>Pred(@moonpgq.Predicate)</code><small>A predicate argument.</small></li><li><code>Pick(String)</code><small>A `Pick` constant: `none` names the default branch of `option()`.</small></li><li><code>Order(@moonpgq.Order)</code><small>An order argument.</small></li><li><code>Scope(@moonpgq.Scope)</code><small>A global or local scope argument.</small></li><li><code>Column(@moonpgq.Column)</code><small>A keys or values column argument.</small></li><li><code>Token(@moonpgq.Token)</code><small>A token argument.</small></li><li><code>Pop(@moonpgq.Pop)</code><small>A pop argument for `select`.</small></li><li><code>Cardinality(@moonpgq.Cardinality)</code><small>A property cardinality argument.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="gremlin-parser">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Parser</span><a class="anchor-link" href="#gremlin-parser" aria-label="Link to Parser">#</a></h3>
+<p>A position in the text being parsed, with the parameters the traversal may refer to by name.</p>
+<pre class="sig"><code>pub struct Parser</code></pre>
+</article>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="gremlin-parse">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">parse</span><a class="anchor-link" href="#gremlin-parse" aria-label="Link to parse">#</a></h4>
+<p>Parses the text form of a traversal. The text starts with <code>g.</code> and continues with steps; a parameter is looked up by name in <code>bindings</code>, which is how a test supplies the ids it computed.</p>
+<pre class="sig"><code>pub fn parse(StringView, bindings? : Array[(String, @moonpgq.Value)]) -&gt; @moonpgq.Traversal raise @moonpgq.Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="gremlin-plan">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">plan</span><a class="anchor-link" href="#gremlin-plan" aria-label="Link to plan">#</a></h4>
+<p>Parses a traversal and returns the plan without running it, which is what a caller wants to inspect, store or translate.</p>
+<pre class="sig"><code>pub fn plan(StringView, bindings? : Array[(String, @moonpgq.Value)]) -&gt; @moonpgq.Traversal raise @moonpgq.Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="gremlin-run">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">run</span><a class="anchor-link" href="#gremlin-run" aria-label="Link to run">#</a></h4>
+<p>Parses a traversal and runs it against a graph: the one call a caller needs when the query arrives as text.</p>
+<pre class="sig"><code>pub fn run(&amp;@moonpgq.Graph, StringView, bindings? : Array[(String, @moonpgq.Value)]) -&gt; Array[@moonpgq.Value] raise @moonpgq.Refused</code></pre>
+</article>
+</section>
+<section class="api-package" id="cypher-top">
+<header class="package-head"><span class="eyebrow">Package 03 / 08</span><h2>cypher</h2><p class="route"><code>moonbitstack/moonpgq/cypher</code></p><p>openCypher parsing and execution: MATCH, OPTIONAL MATCH, WHERE, WITH, UNWIND, RETURN and the write clauses, plus pattern helpers.</p></header>
+<article class="api-entry api-type" id="cypher-clause">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Clause</span><a class="anchor-link" href="#cypher-clause" aria-label="Link to Clause">#</a></h3>
+<p>One clause of an openCypher query, in written order.</p>
+<pre class="sig"><code>pub(all) enum Clause {</code></pre>
+<ul class="members"><li><code>Match(Array[PatternPart], Bool, Expr?)</code><small>`MATCH` and `OPTIONAL MATCH`, with the filter written after them.</small></li><li><code>Where(Expr)</code><small>`MATCH ... WHERE` as its own clause, which is what a `WHERE` after a `WITH` becomes.</small></li><li><code>With(Array[Item], Bool, Array[SortItem], Expr?, Expr?, Expr?)</code><small>A `WITH` projection that continues the query.</small></li><li><code>Unwind(Expr, String)</code><small>An `UNWIND` over a list expression.</small></li><li><code>Return(Array[Item], Bool, Array[SortItem], Expr?, Expr?)</code><small>A `RETURN` projection at the end of the query.</small></li><li><code>Create(Array[PatternPart])</code><small>A `CREATE` pattern.</small></li><li><code>Merge(Array[PatternPart])</code><small>A `MERGE` pattern.</small></li><li><code>Set(Array[(String, String, Expr)])</code><small>A `SET` assignment list.</small></li><li><code>Delete(Array[Expr], Bool)</code><small>A `DELETE` or `DETACH DELETE` list.</small></li><li><code>Remove(Array[(String, String)])</code><small>A `REMOVE` property list.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-direction">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Direction</span><a class="anchor-link" href="#cypher-direction" aria-label="Link to Direction">#</a></h3>
+<p>How a relationship pattern may be walked.</p>
+<pre class="sig"><code>pub(all) enum Direction {</code></pre>
+<ul class="members"><li><code>Out</code><small>Follows outgoing relationships.</small></li><li><code>In</code><small>Follows incoming relationships.</small></li><li><code>Both</code><small>Follows relationships in either direction.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-expr">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Expr</span><a class="anchor-link" href="#cypher-expr" aria-label="Link to Expr">#</a></h3>
+<p>An expression of a Cypher query.</p>
+<pre class="sig"><code>pub(all) enum Expr {</code></pre>
+<ul class="members"><li><code>Literal(@moonpgq.Value)</code><small>A constant value.</small></li><li><code>Variable(String)</code><small>A variable bound by a clause.</small></li><li><code>Parameter(String)</code><small>A query parameter reference.</small></li><li><code>Property(Expr, String)</code><small>A property access on an expression.</small></li><li><code>Index(Expr, Expr)</code><small>A list or map index access.</small></li><li><code>ListLiteral(Array[Expr])</code><small>A list literal.</small></li><li><code>MapLiteral(Array[(String, Expr)])</code><small>A map literal.</small></li><li><code>Unary(String, Expr)</code><small>A unary operator application.</small></li><li><code>Binary(String, Expr, Expr)</code><small>A binary operator application.</small></li><li><code>IsNull(Expr, Bool)</code><small>An `IS NULL` or `IS NOT NULL` test.</small></li><li><code>Call(String, Array[Expr], Bool)</code><small>A function call, possibly distinct.</small></li><li><code>Case(Array[(Expr, Expr)], Expr?)</code><small>A `CASE` expression with optional alternatives.</small></li><li><code>Star</code><small>The `*` argument used by `count(*)`.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="cypher-expr-to-text">
+<h4><code>Expr::to_text</code><a class="anchor-link" href="#cypher-expr-to-text" aria-label="Link to Expr::to_text">#</a></h4>
+<p>Renders the expression back into openCypher text.</p>
+<pre class="sig"><code>pub fn Expr::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="cypher-item">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Item</span><a class="anchor-link" href="#cypher-item" aria-label="Link to Item">#</a></h3>
+<p>One projected expression with its result column name.</p>
+<pre class="sig"><code>pub(all) struct Item {</code></pre>
+<ul class="members"><li><code>expr : Expr</code><small>The projected expression.</small></li><li><code>name : String</code><small>The column name the expression is returned under.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-lexer">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Lexer</span><a class="anchor-link" href="#cypher-lexer" aria-label="Link to Lexer">#</a></h3>
+<p>A position in the token list.</p>
+<pre class="sig"><code>pub struct Lexer</code></pre>
+</article>
+<article class="api-entry api-type" id="cypher-nodepattern">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">NodePattern</span><a class="anchor-link" href="#cypher-nodepattern" aria-label="Link to NodePattern">#</a></h3>
+<p>A node pattern in a MATCH or CREATE clause.</p>
+<pre class="sig"><code>pub(all) struct NodePattern {</code></pre>
+<ul class="members"><li><code>variable : String?</code><small>The optional variable bound to the node.</small></li><li><code>labels : Array[String]</code><small>The labels the node must carry.</small></li><li><code>properties : Array[(String, Expr)]</code><small>The property constraints on the node.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-patternpart">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">PatternPart</span><a class="anchor-link" href="#cypher-patternpart" aria-label="Link to PatternPart">#</a></h3>
+<p>A chain of nodes joined by relationships.</p>
+<pre class="sig"><code>pub(all) struct PatternPart {</code></pre>
+<ul class="members"><li><code>path_variable : String?</code><small>The name a `MATCH p = ...` gives the whole walk.</small></li><li><code>nodes : Array[NodePattern]</code><small>The nodes of the pattern, from first to last.</small></li><li><code>rels : Array[RelPattern]</code><small>The relationships between consecutive nodes.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-query">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Query</span><a class="anchor-link" href="#cypher-query" aria-label="Link to Query">#</a></h3>
+<p>A query: its clauses, in the order they were written.</p>
+<pre class="sig"><code>pub(all) struct Query {</code></pre>
+<ul class="members"><li><code>clauses : Array[Clause]</code><small>The clauses of the query, in written order.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-relpattern">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">RelPattern</span><a class="anchor-link" href="#cypher-relpattern" aria-label="Link to RelPattern">#</a></h3>
+<p>A relationship pattern between two nodes.</p>
+<pre class="sig"><code>pub(all) struct RelPattern {</code></pre>
+<ul class="members"><li><code>variable : String?</code><small>The optional variable bound to the relationship.</small></li><li><code>types : Array[String]</code><small>The allowed relationship types.</small></li><li><code>direction : Direction</code><small>The direction the relationship is followed in.</small></li><li><code>min_hops : Int32</code><small>The shortest and longest number of relationships the pattern stands for.</small></li><li><code>max_hops : Int32</code><small>The maximum number of hops for a variable-length pattern.</small></li><li><code>properties : Array[(String, Expr)]</code><small>The property constraints on the relationship.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-row">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Row</span><a class="anchor-link" href="#cypher-row" aria-label="Link to Row">#</a></h3>
+<p>A row of bindings: a variable name and its value, in the order the query bound them.</p>
+<pre class="sig"><code>pub(all) struct Row {</code></pre>
+<ul class="members"><li><code>bindings : Array[(String, @moonpgq.Value)]</code><small>The variable bindings of the row.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="cypher-row-bindings">
+<h4><code>Row::bindings</code><a class="anchor-link" href="#cypher-row-bindings" aria-label="Link to Row::bindings">#</a></h4>
+<p>The variable bindings of the row.</p>
+<pre class="sig"><code>pub fn Row::bindings(Self) -&gt; Array[(String, @moonpgq.Value)]</code></pre>
+</div>
+<div class="method-entry" id="cypher-row-new">
+<h4><code>Row::new</code><a class="anchor-link" href="#cypher-row-new" aria-label="Link to Row::new">#</a></h4>
+<p>Creates an empty row.</p>
+<pre class="sig"><code>pub fn Row::new() -&gt; Self</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="cypher-session">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Session</span><a class="anchor-link" href="#cypher-session" aria-label="Link to Session">#</a></h3>
+<p>One query run against one graph, with the parameters it may refer to.</p>
+<pre class="sig"><code>pub struct Session</code></pre>
+</article>
+<article class="api-entry api-type" id="cypher-sortitem">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">SortItem</span><a class="anchor-link" href="#cypher-sortitem" aria-label="Link to SortItem">#</a></h3>
+<p>One <code>ORDER BY</code> key and its direction.</p>
+<pre class="sig"><code>pub(all) struct SortItem {</code></pre>
+<ul class="members"><li><code>expr : Expr</code><small>The expression to sort by.</small></li><li><code>descending : Bool</code><small>Whether the key is sorted in descending order.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="cypher-table">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Table</span><a class="anchor-link" href="#cypher-table" aria-label="Link to Table">#</a></h3>
+<p>What a query returns: named columns and their rows.</p>
+<pre class="sig"><code>pub(all) struct Table {</code></pre>
+<ul class="members"><li><code>columns : Array[String]</code><small>The column names of the result.</small></li><li><code>rows : Array[Array[@moonpgq.Value]]</code><small>The result rows, one value per column.</small></li></ul>
+<div class="method-list">
+<div class="method-entry" id="cypher-table-to-text">
+<h4><code>Table::to_text</code><a class="anchor-link" href="#cypher-table-to-text" aria-label="Link to Table::to_text">#</a></h4>
+<p>Renders the table as aligned text with a header row.</p>
+<pre class="sig"><code>pub fn Table::to_text(Self) -&gt; String</code></pre>
+</div>
+</div>
+</article>
+<article class="api-entry api-type" id="cypher-token">
+<h3><span class="badge badge-enum">enum</span><span class="entry-name">Token</span><a class="anchor-link" href="#cypher-token" aria-label="Link to Token">#</a></h3>
+<p>One token of a Cypher query. Keywords are recognised by the parser rather than the lexer, so a name that happens to be a keyword is still a name where a name is expected.</p>
+<pre class="sig"><code>pub(all) enum Token {</code></pre>
+<ul class="members"><li><code>Word(String)</code><small>An identifier or keyword.</small></li><li><code>Number(Double, String)</code><small>A numeric literal with its source text.</small></li><li><code>Text(String)</code><small>A quoted string literal.</small></li><li><code>Symbol(String)</code><small>A punctuation symbol or operator.</small></li><li><code>Parameter(String)</code><small>A `$name` parameter reference.</small></li><li><code>End</code><small>The end-of-input token.</small></li></ul>
+</article>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="cypher-execute">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">execute</span><a class="anchor-link" href="#cypher-execute" aria-label="Link to execute">#</a></h4>
+<p>Runs an already parsed query.</p>
+<pre class="sig"><code>pub fn execute(&amp;@moonpgq.Graph, Query, parameters? : Array[(String, @moonpgq.Value)]) -&gt; Table</code></pre>
+</article>
+<article class="api-entry api-fn" id="cypher-matches-pattern">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">matches_pattern</span><a class="anchor-link" href="#cypher-matches-pattern" aria-label="Link to matches_pattern">#</a></h4>
+<p>True when a value is what a pattern cell of a result table describes: a node with those labels and properties, a relationship with that type, or a walk. A table may hold several nodes that fit the same cell, so the cell is matched rather than resolved to one element.</p>
+<pre class="sig"><code>pub fn matches_pattern(&amp;@moonpgq.Graph, StringView, @moonpgq.Value) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-fn" id="cypher-parse">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">parse</span><a class="anchor-link" href="#cypher-parse" aria-label="Link to parse">#</a></h4>
+<p>Parses a Cypher query into clauses. The read clauses are the point: <code>MATCH</code> with variable-length paths, <code>OPTIONAL MATCH</code>, <code>WHERE</code>, <code>WITH</code>, <code>UNWIND</code>, <code>RETURN</code> with aggregation and <code>ORDER BY</code>, <code>SKIP</code>, <code>LIMIT</code>. <code>CREATE</code> is here so a fixture can be loaded, which is what the conformance suite does before each read.</p>
+<pre class="sig"><code>pub fn parse(StringView) -&gt; Query raise @moonpgq.Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="cypher-parse-value">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">parse_value</span><a class="anchor-link" href="#cypher-parse-value" aria-label="Link to parse_value">#</a></h4>
+<p>Reads a literal written in a result table: a number, a string, a list or a map. The conformance suite writes its expected values this way.</p>
+<pre class="sig"><code>pub fn parse_value(StringView) -&gt; @moonpgq.Value raise @moonpgq.Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="cypher-resolve-pattern">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">resolve_pattern</span><a class="anchor-link" href="#cypher-resolve-pattern" aria-label="Link to resolve_pattern">#</a></h4>
+<p>Resolves a pattern written in a result table to the value it names: a node, a relationship, or a walk. The cell is a pattern, so it is matched against the graph the way <code>MATCH</code> would match it.</p>
+<pre class="sig"><code>pub fn resolve_pattern(&amp;@moonpgq.Graph, StringView) -&gt; @moonpgq.Value? raise @moonpgq.Refused</code></pre>
+</article>
+<article class="api-entry api-fn" id="cypher-run">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">run</span><a class="anchor-link" href="#cypher-run" aria-label="Link to run">#</a></h4>
+<p>Runs a query and returns its table.</p>
+<pre class="sig"><code>pub fn run(&amp;@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -&gt; Table raise @moonpgq.Refused</code></pre>
+</article>
+</section>
+<section class="api-package" id="gql-top">
+<header class="package-head"><span class="eyebrow">Package 04 / 08</span><h2>gql</h2><p class="route"><code>moonbitstack/moonpgq/gql</code></p><p>ISO/IEC 39075 GQL over the same engine: lower a GQL subset to openCypher or run it directly.</p></header>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="gql-lower-to-cypher">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">lower_to_cypher</span><a class="anchor-link" href="#gql-lower-to-cypher" aria-label="Link to lower_to_cypher">#</a></h4>
+<p>Lower an ISO/IEC 39075 GQL query subset (<code>INSERT</code>, <code>FILTER</code>, <code>MATCH</code>, <code>SET</code>, <code>REMOVE</code>, <code>DELETE</code>, <code>DETACH DELETE</code>, <code>RETURN</code>, <code>ORDER BY</code>, <code>SKIP</code>, <code>LIMIT</code>) to openCypher.</p>
+<pre class="sig"><code>pub fn lower_to_cypher(StringView) -&gt; String</code></pre>
+</article>
+<article class="api-entry api-fn" id="gql-run">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">run</span><a class="anchor-link" href="#gql-run" aria-label="Link to run">#</a></h4>
+<p>Runs an ISO GQL query against a graph by lowering it to openCypher.</p>
+<pre class="sig"><code>pub fn run(&amp;@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -&gt; @cypher.Table raise @moonpgq.Refused</code></pre>
+</article>
+</section>
+<section class="api-package" id="memory-top">
+<header class="package-head"><span class="eyebrow">Package 05 / 08</span><h2>memory</h2><p class="route"><code>moonbitstack/moonpgq/memory</code></p><p>An in-memory property graph backed by a moongraph topology, with labels, properties, meta-properties and multi-valued keys.</p></header>
+<article class="api-entry api-type" id="memory-edgerecord">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">EdgeRecord</span><a class="anchor-link" href="#memory-edgerecord" aria-label="Link to EdgeRecord">#</a></h3>
+<p>One edge as the store keeps it.</p>
+<pre class="sig"><code>pub(all) struct EdgeRecord {</code></pre>
+<ul class="members"><li><code>id : @moonpgq.Value</code><small>The edge id.</small></li><li><code>label : String</code><small>The edge label.</small></li><li><code>out_v : @moonpgq.Value</code><small>The id of the vertex at the out end.</small></li><li><code>in_v : @moonpgq.Value</code><small>The id of the vertex at the in end.</small></li><li><code>properties : Array[(String, Array[@moonpgq.Value])]</code><small>The properties of the edge, in insertion order.</small></li></ul>
+</article>
+<article class="api-entry api-type" id="memory-store">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Store</span><a class="anchor-link" href="#memory-store" aria-label="Link to Store">#</a></h3>
+<p>A property graph in memory. Topology, adjacency and node numbering come from <code>moongraph</code>; labels, properties and multi-valued keys live here because a property graph needs them and a plain graph does not.</p>
+<pre class="sig"><code>pub struct Store</code></pre>
+<div class="method-list">
+<div class="method-entry" id="memory-store-add">
+<h4><code>Store::add</code><a class="anchor-link" href="#memory-store-add" aria-label="Link to Store::add">#</a></h4>
+<p>Adds a vertex and sets its properties in one call, which is how a fixture reads.</p>
+<pre class="sig"><code>pub fn Store::add(Self, @moonpgq.Value, String, Array[(String, @moonpgq.Value)]) -&gt; @moonpgq.Vertex</code></pre>
+</div>
+<div class="method-entry" id="memory-store-add-edge">
+<h4><code>Store::add_edge</code><a class="anchor-link" href="#memory-store-add-edge" aria-label="Link to Store::add_edge">#</a></h4>
+<p>Adds an edge with a label and properties between two vertex ids.</p>
+<pre class="sig"><code>pub fn Store::add_edge(Self, @moonpgq.Value, String, @moonpgq.Value, @moonpgq.Value?) -&gt; @moonpgq.Edge</code></pre>
+</div>
+<div class="method-entry" id="memory-store-add-property">
+<h4><code>Store::add_property</code><a class="anchor-link" href="#memory-store-add-property" aria-label="Link to Store::add_property">#</a></h4>
+<p>Adds a value to a multi-valued property, as <code>property()</code> with list cardinality does.</p>
+<pre class="sig"><code>pub fn Store::add_property(Self, @moonpgq.Element, String, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-add-vertex">
+<h4><code>Store::add_vertex</code><a class="anchor-link" href="#memory-store-add-vertex" aria-label="Link to Store::add_vertex">#</a></h4>
+<p>Adds a vertex with a label, optional id and no properties.</p>
+<pre class="sig"><code>pub fn Store::add_vertex(Self, String, @moonpgq.Value?) -&gt; @moonpgq.Vertex</code></pre>
+</div>
+<div class="method-entry" id="memory-store-append-property">
+<h4><code>Store::append_property</code><a class="anchor-link" href="#memory-store-append-property" aria-label="Link to Store::append_property">#</a></h4>
+<p>Appends a value to a property key without replacing earlier values.</p>
+<pre class="sig"><code>pub fn Store::append_property(Self, @moonpgq.Element, String, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-clear">
+<h4><code>Store::clear</code><a class="anchor-link" href="#memory-store-clear" aria-label="Link to Store::clear">#</a></h4>
+<p>Removes every vertex, edge and property from the store.</p>
+<pre class="sig"><code>pub fn Store::clear(Self) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-connect">
+<h4><code>Store::connect</code><a class="anchor-link" href="#memory-store-connect" aria-label="Link to Store::connect">#</a></h4>
+<p>Adds an edge and sets its properties in one call.</p>
+<pre class="sig"><code>pub fn Store::connect(Self, @moonpgq.Value, String, @moonpgq.Value, @moonpgq.Value, Array[(String, @moonpgq.Value)]) -&gt; @moonpgq.Edge</code></pre>
+</div>
+<div class="method-entry" id="memory-store-directed">
+<h4><code>Store::directed</code><a class="anchor-link" href="#memory-store-directed" aria-label="Link to Store::directed">#</a></h4>
+<p>Whether the store keeps edge direction.</p>
+<pre class="sig"><code>pub fn Store::directed(Self) -&gt; Bool</code></pre>
+</div>
+<div class="method-entry" id="memory-store-drop-edge">
+<h4><code>Store::drop_edge</code><a class="anchor-link" href="#memory-store-drop-edge" aria-label="Link to Store::drop_edge">#</a></h4>
+<p>Removes an edge by id.</p>
+<pre class="sig"><code>pub fn Store::drop_edge(Self, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-drop-property">
+<h4><code>Store::drop_property</code><a class="anchor-link" href="#memory-store-drop-property" aria-label="Link to Store::drop_property">#</a></h4>
+<p>Removes every value of a property key from an element.</p>
+<pre class="sig"><code>pub fn Store::drop_property(Self, @moonpgq.Element, String) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-drop-vertex">
+<h4><code>Store::drop_vertex</code><a class="anchor-link" href="#memory-store-drop-vertex" aria-label="Link to Store::drop_vertex">#</a></h4>
+<p>Removes a vertex and every edge attached to it.</p>
+<pre class="sig"><code>pub fn Store::drop_vertex(Self, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-edge">
+<h4><code>Store::edge</code><a class="anchor-link" href="#memory-store-edge" aria-label="Link to Store::edge">#</a></h4>
+<p>Looks up an edge by id.</p>
+<pre class="sig"><code>pub fn Store::edge(Self, @moonpgq.Value) -&gt; @moonpgq.Edge?</code></pre>
+</div>
+<div class="method-entry" id="memory-store-edge-count">
+<h4><code>Store::edge_count</code><a class="anchor-link" href="#memory-store-edge-count" aria-label="Link to Store::edge_count">#</a></h4>
+<p>How many edges the store holds.</p>
+<pre class="sig"><code>pub fn Store::edge_count(Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="memory-store-edge-properties">
+<h4><code>Store::edge_properties</code><a class="anchor-link" href="#memory-store-edge-properties" aria-label="Link to Store::edge_properties">#</a></h4>
+<p>Every property of an edge in insertion order.</p>
+<pre class="sig"><code>pub fn Store::edge_properties(Self, @moonpgq.Value) -&gt; Array[(String, Array[@moonpgq.Value])]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-edges">
+<h4><code>Store::edges</code><a class="anchor-link" href="#memory-store-edges" aria-label="Link to Store::edges">#</a></h4>
+<p>Enumerates every edge.</p>
+<pre class="sig"><code>pub fn Store::edges(Self) -&gt; Iter[@moonpgq.Edge]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-in-edges">
+<h4><code>Store::in_edges</code><a class="anchor-link" href="#memory-store-in-edges" aria-label="Link to Store::in_edges">#</a></h4>
+<p>Enumerates incoming edges of a vertex, optionally filtered by label.</p>
+<pre class="sig"><code>pub fn Store::in_edges(Self, @moonpgq.Value, Array[String]) -&gt; Iter[@moonpgq.Edge]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-meta-properties">
+<h4><code>Store::meta_properties</code><a class="anchor-link" href="#memory-store-meta-properties" aria-label="Link to Store::meta_properties">#</a></h4>
+<p>The meta-properties attached to a vertex property key.</p>
+<pre class="sig"><code>pub fn Store::meta_properties(Self, @moonpgq.Value, String) -&gt; Array[(String, @moonpgq.Value)]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-new">
+<h4><code>Store::new</code><a class="anchor-link" href="#memory-store-new" aria-label="Link to Store::new">#</a></h4>
+<p>An empty directed property graph.</p>
+<pre class="sig"><code>pub fn Store::new() -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="memory-store-open">
+<h4><code>Store::open</code><a class="anchor-link" href="#memory-store-open" aria-label="Link to Store::open">#</a></h4>
+<p>An empty property graph. <code>multi_valued</code> makes <code>property()</code> append instead of replace, which is what a graph with list cardinality wants.</p>
+<pre class="sig"><code>pub fn Store::open(directed? : Bool, multi_valued? : Bool) -&gt; Self</code></pre>
+</div>
+<div class="method-entry" id="memory-store-out-edges">
+<h4><code>Store::out_edges</code><a class="anchor-link" href="#memory-store-out-edges" aria-label="Link to Store::out_edges">#</a></h4>
+<p>Enumerates outgoing edges of a vertex, optionally filtered by label.</p>
+<pre class="sig"><code>pub fn Store::out_edges(Self, @moonpgq.Value, Array[String]) -&gt; Iter[@moonpgq.Edge]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-put-meta-property">
+<h4><code>Store::put_meta_property</code><a class="anchor-link" href="#memory-store-put-meta-property" aria-label="Link to Store::put_meta_property">#</a></h4>
+<p>Writes a meta-property on a vertex property key.</p>
+<pre class="sig"><code>pub fn Store::put_meta_property(Self, @moonpgq.Value, String, String, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-put-property">
+<h4><code>Store::put_property</code><a class="anchor-link" href="#memory-store-put-property" aria-label="Link to Store::put_property">#</a></h4>
+<p>Writes a property value, replacing the old values.</p>
+<pre class="sig"><code>pub fn Store::put_property(Self, @moonpgq.Element, String, @moonpgq.Value) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-put-property-cardinality">
+<h4><code>Store::put_property_cardinality</code><a class="anchor-link" href="#memory-store-put-property-cardinality" aria-label="Link to Store::put_property_cardinality">#</a></h4>
+<p>Writes a property value honouring single, list or set cardinality.</p>
+<pre class="sig"><code>pub fn Store::put_property_cardinality(Self, @moonpgq.Element, String, @moonpgq.Value, @moonpgq.Cardinality) -&gt; Unit</code></pre>
+</div>
+<div class="method-entry" id="memory-store-uid">
+<h4><code>Store::uid</code><a class="anchor-link" href="#memory-store-uid" aria-label="Link to Store::uid">#</a></h4>
+<p>A unique identifier for this store instance.</p>
+<pre class="sig"><code>pub fn Store::uid(Self) -&gt; UInt64</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertex">
+<h4><code>Store::vertex</code><a class="anchor-link" href="#memory-store-vertex" aria-label="Link to Store::vertex">#</a></h4>
+<p>Looks up a vertex by id.</p>
+<pre class="sig"><code>pub fn Store::vertex(Self, @moonpgq.Value) -&gt; @moonpgq.Vertex?</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertex-count">
+<h4><code>Store::vertex_count</code><a class="anchor-link" href="#memory-store-vertex-count" aria-label="Link to Store::vertex_count">#</a></h4>
+<p>How many vertices the store holds.</p>
+<pre class="sig"><code>pub fn Store::vertex_count(Self) -&gt; Int32</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertex-properties">
+<h4><code>Store::vertex_properties</code><a class="anchor-link" href="#memory-store-vertex-properties" aria-label="Link to Store::vertex_properties">#</a></h4>
+<p>Every property of a vertex in insertion order.</p>
+<pre class="sig"><code>pub fn Store::vertex_properties(Self, @moonpgq.Value) -&gt; Array[(String, Array[@moonpgq.Value])]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertices">
+<h4><code>Store::vertices</code><a class="anchor-link" href="#memory-store-vertices" aria-label="Link to Store::vertices">#</a></h4>
+<p>Enumerates every vertex.</p>
+<pre class="sig"><code>pub fn Store::vertices(Self) -&gt; Iter[@moonpgq.Vertex]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertices-with-label">
+<h4><code>Store::vertices_with_label</code><a class="anchor-link" href="#memory-store-vertices-with-label" aria-label="Link to Store::vertices_with_label">#</a></h4>
+<p>Enumerates vertices carrying a label.</p>
+<pre class="sig"><code>pub fn Store::vertices_with_label(Self, String) -&gt; Iter[@moonpgq.Vertex]</code></pre>
+</div>
+<div class="method-entry" id="memory-store-vertices-with-property">
+<h4><code>Store::vertices_with_property</code><a class="anchor-link" href="#memory-store-vertices-with-property" aria-label="Link to Store::vertices_with_property">#</a></h4>
+<p>Enumerates vertices whose property equals a value.</p>
+<pre class="sig"><code>pub fn Store::vertices_with_property(Self, String, @moonpgq.Value) -&gt; Iter[@moonpgq.Vertex]</code></pre>
+</div>
+</div>
+<p>Implements <code>@moonpgq.Graph</code>.</p>
+</article>
+<article class="api-entry api-type" id="memory-vertexrecord">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">VertexRecord</span><a class="anchor-link" href="#memory-vertexrecord" aria-label="Link to VertexRecord">#</a></h3>
+<p>One vertex as the store keeps it: its id, its label and its properties.</p>
+<pre class="sig"><code>pub(all) struct VertexRecord {</code></pre>
+<ul class="members"><li><code>id : @moonpgq.Value</code><small>The vertex id.</small></li><li><code>label : String</code><small>The vertex label.</small></li><li><code>properties : Array[(String, Array[@moonpgq.Value])]</code><small>The properties of the vertex, in insertion order.</small></li></ul>
+</article>
+</section>
+<section class="api-package" id="proj-top">
+<header class="package-head"><span class="eyebrow">Package 06 / 08</span><h2>proj</h2><p class="route"><code>moonbitstack/moonpgq/proj</code></p><p>Project any property graph into a moongraph topology to run PageRank, shortest paths and GraphSON export.</p></header>
+<article class="api-entry api-type" id="proj-projection">
+<h3><span class="badge badge-struct">struct</span><span class="entry-name">Projection</span><a class="anchor-link" href="#proj-projection" aria-label="Link to Projection">#</a></h3>
+<p>A property graph projected into a <code>moongraph</code> topology with its vertex ids.</p>
+<pre class="sig"><code>pub(all) struct Projection {</code></pre>
+<ul class="members"><li><code>graph : @moongraph.Graph[@moonpgq.Value, String]</code><small>The projected `moongraph` topology.</small></li><li><code>vertex_ids : Array[@moonpgq.Value]</code><small>The original vertex id for each projected node index.</small></li><li><code>id_to_node : Map[String, Int32]</code><small>Maps a rendered vertex id to its projected node index.</small></li></ul>
+</article>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="proj-pagerank">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">pagerank</span><a class="anchor-link" href="#proj-pagerank" aria-label="Link to pagerank">#</a></h4>
+<p>Runs PageRank on the projected graph and returns a score per vertex id.</p>
+<pre class="sig"><code>pub fn pagerank(&amp;@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], damping? : Double, iterations? : Int32) -&gt; Array[(@moonpgq.Value, Double)]</code></pre>
+</article>
+<article class="api-entry api-fn" id="proj-project">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">project</span><a class="anchor-link" href="#proj-project" aria-label="Link to project">#</a></h4>
+<p>Project any <code>&amp;@moonpgq.Graph</code> into a <code>moongraph.Graph</code> topology, optionally filtering by vertex labels and edge labels.</p>
+<pre class="sig"><code>pub fn project(&amp;@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -&gt; Projection</code></pre>
+</article>
+<article class="api-entry api-fn" id="proj-shortest-path">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">shortest_path</span><a class="anchor-link" href="#proj-shortest-path" aria-label="Link to shortest_path">#</a></h4>
+<p>Finds the shortest path between two vertex ids and returns the visited ids.</p>
+<pre class="sig"><code>pub fn shortest_path(&amp;@moonpgq.Graph, @moonpgq.Value, @moonpgq.Value, vertex_labels? : Array[String], edge_labels? : Array[String]) -&gt; Array[@moonpgq.Value]?</code></pre>
+</article>
+<article class="api-entry api-fn" id="proj-to-graphson">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">to_graphson</span><a class="anchor-link" href="#proj-to-graphson" aria-label="Link to to_graphson">#</a></h4>
+<p>Serialise any <code>&amp;@moonpgq.Graph</code> to GraphSON 3.0 JSON.</p>
+<pre class="sig"><code>pub fn to_graphson(&amp;@moonpgq.Graph) -&gt; String</code></pre>
+</article>
+</section>
+<section class="api-package" id="laws-top">
+<header class="package-head"><span class="eyebrow">Package 07 / 08</span><h2>laws</h2><p class="route"><code>moonbitstack/moonpgq/laws</code></p><p>Proof-carrying laws checked with moon prove over the graph invariants.</p></header>
+<h3 class="group-title">Functions</h3>
+<article class="api-entry api-fn" id="laws-law-detach-delete-edges">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">law_detach_delete_edges</span><a class="anchor-link" href="#laws-law-detach-delete-edges" aria-label="Link to law_detach_delete_edges">#</a></h4>
+<p>Detaching a vertex removes exactly its incident edges.</p>
+<pre class="sig"><code>pub fn law_detach_delete_edges(Int32, Int32, Int32) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-fn" id="laws-law-graph-counts-nonneg">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">law_graph_counts_nonneg</span><a class="anchor-link" href="#laws-law-graph-counts-nonneg" aria-label="Link to law_graph_counts_nonneg">#</a></h4>
+<p>Vertex and edge counts are never negative.</p>
+<pre class="sig"><code>pub fn law_graph_counts_nonneg(Int32, Int32) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-fn" id="laws-law-projection-nodes-bounded">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">law_projection_nodes_bounded</span><a class="anchor-link" href="#laws-law-projection-nodes-bounded" aria-label="Link to law_projection_nodes_bounded">#</a></h4>
+<p>A projected graph never has more nodes than its source.</p>
+<pre class="sig"><code>pub fn law_projection_nodes_bounded(Int32, Int32) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-fn" id="laws-law-shortest-path-hops-nonneg">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">law_shortest_path_hops_nonneg</span><a class="anchor-link" href="#laws-law-shortest-path-hops-nonneg" aria-label="Link to law_shortest_path_hops_nonneg">#</a></h4>
+<p>A shortest path never has a negative hop count.</p>
+<pre class="sig"><code>pub fn law_shortest_path_hops_nonneg(Int32) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-fn" id="laws-law-single-cardinality-len">
+<h4><span class="badge badge-fn">fn</span><span class="entry-name">law_single_cardinality_len</span><a class="anchor-link" href="#laws-law-single-cardinality-len" aria-label="Link to law_single_cardinality_len">#</a></h4>
+<p>A single-cardinality key has at most one value.</p>
+<pre class="sig"><code>pub fn law_single_cardinality_len(Int32) -&gt; Bool</code></pre>
+</article>
+</section>
+<section class="api-package" id="conformance-top">
+<header class="package-head"><span class="eyebrow">Package 08 / 08</span><h2>conformance</h2><p class="route"><code>moonbitstack/moonpgq/conformance</code></p><p>Replay suites for the vendored TinkerPop and openCypher feature files. The package carries tests only, so it publishes no items.</p></header>
+<p class="empty-package">No public items in this package.</p></section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="moonpgq home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-word">moon<em>pgq</em></span>
+          </a>
+          <p>Property-graph queries in MoonBit: Gremlin traversals, openCypher queries and ISO GQL over one store contract.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="guide.html">Field guide</a></li>
+            <li><a href="showcase.html">Workbench</a></li>
+            <li><a href="api.html">API reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="api.html#moonpgq-top">Core package</a></li>
+            <li><a href="api.html#gremlin-top">Gremlin</a></li>
+            <li><a href="api.html#cypher-top">openCypher</a></li>
+            <li><a href="api.html#gql-top">ISO GQL</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Repository</h2>
+          <ul>
+            <li><a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">GitHub · moonbitstack/moonpgq</a></li>
+            <li><a href="https://mooncakes.io/docs/#/moonbitstack/moonpgq/" target="_blank" rel="noopener">mooncakes package</a></li>
+            <li><a href="https://github.com/moonbitstack/moonpgq/blob/master/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 moonbitstack · Built with MoonBit</span>
+        <a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">← Back to the repository on GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

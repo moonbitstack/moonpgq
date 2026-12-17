@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field guide — moonpgq</title>
+  <meta name="description" content="A progressive guide to moonpgq: build a property graph, traverse it with Gremlin, query it with openCypher and ISO GQL, analyse it with proj and plug in your own store.">
+  <meta name="theme-color" content="#0C4B33">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      try {
+        var mode = sessionStorage.getItem("moonpgq.theme");
+        var zone = sessionStorage.getItem("moonpgq.tz") || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        var theme = mode === "light" || mode === "dark" ? mode : mode === "scheduled"
+          ? (parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) >= 7 && parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) < 19 ? "light" : "dark")
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {}
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="moonpgq home">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+        <span class="brand-word">moon<em>pgq</em></span>
+        <span class="brand-tag">property graph<br>query engine</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a href="api.html">API</a>
+        <a href="showcase.html">Workbench</a>
+        <a class="nav-github" href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="finish-trigger" type="button" data-theme-switch aria-expanded="false" aria-controls="theme-panel" title="Paper finish and daylight timezone">
+        <span class="swatch" aria-hidden="true"></span>
+        <span class="finish-label">Finish · <span data-theme-label>System</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
+      <h2>Paper finish</h2>
+      <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
+      <div class="finish-group">
+        <span class="finish-label" id="finish-mode-label">Surface</span>
+        <div class="finish-grid" role="group" aria-labelledby="finish-mode-label">
+          <button type="button" class="finish-option" data-theme-option="system">System</button>
+          <button type="button" class="finish-option" data-theme-option="light">Light</button>
+          <button type="button" class="finish-option" data-theme-option="dark">Dark</button>
+          <button type="button" class="finish-option" data-theme-option="scheduled">Scheduled</button>
+        </div>
+      </div>
+      <div class="finish-group">
+        <label class="finish-label" for="tz-input">Daylight timezone · IANA</label>
+        <form class="tz-form" data-tz-form>
+          <input id="tz-input" data-tz-input type="text" value="UTC" spellcheck="false" autocomplete="off" placeholder="Europe/Berlin">
+          <button type="submit">Set</button>
+        </form>
+        <div class="tz-presets">
+          <button type="button" data-tz-preset="UTC">UTC</button>
+          <button type="button" data-tz-preset="Europe/London">Europe/London</button>
+          <button type="button" data-tz-preset="Europe/Berlin">Europe/Berlin</button>
+          <button type="button" data-tz-preset="America/New_York">America/New_York</button>
+          <button type="button" data-tz-preset="Asia/Shanghai">Asia/Shanghai</button>
+          <button type="button" data-tz-preset="Asia/Tokyo">Asia/Tokyo</button>
+          <button type="button" data-tz-preset="Australia/Sydney">Australia/Sydney</button>
+        </div>
+        <p class="tz-status" data-tz-status aria-live="polite"></p>
+        <p class="theme-clock" data-theme-clock></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Field guide</span>
+        <h1>From a graph to three answers.</h1>
+        <p>Eight chapters that walk the whole module: one property graph, three query languages, analytics built on top, and a contract for your own store. Every MoonBit block on this page compiles and runs against the current source.</p>
+        <div class="hero-meta">
+          <span>Version <strong><!-- version -->0.1.1<!-- /version --></strong></span>
+          <span>Packages <strong><!-- packages -->8<!-- /packages --></strong></span>
+          <span>All four targets</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap doc-shell">
+      <aside class="doc-side" aria-label="Guide contents">
+        <p class="side-title">On this page</p>
+        <ol class="side-list">
+          <li><a href="#first-graph"><span class="toc-no">01</span><span>Install and build a graph</span></a></li>
+          <li><a href="#gremlin"><span class="toc-no">02</span><span>Traverse with Gremlin</span></a></li>
+          <li><a href="#cypher"><span class="toc-no">03</span><span>Read with openCypher</span></a></li>
+          <li><a href="#writes"><span class="toc-no">04</span><span>Write and delete</span></a></li>
+          <li><a href="#gql"><span class="toc-no">05</span><span>ISO GQL on the same engine</span></a></li>
+          <li><a href="#proj"><span class="toc-no">06</span><span>Analytics with proj</span></a></li>
+          <li><a href="#custom-store"><span class="toc-no">07</span><span>Your own store</span></a></li>
+          <li><a href="#semantics"><span class="toc-no">08</span><span>Semantics to remember</span></a></li>
+        </ol>
+        <div class="side-card">
+          <strong>Prefer to poke at it?</strong>
+          The <a href="showcase.html">workbench</a> runs the same queries in a compiled engine with a live matched subgraph.
+        </div>
+        <div class="side-card">
+          <strong>Looking for one symbol?</strong>
+          The <a href="api.html">API reference</a> lists every package, type and method.
+        </div>
+      </aside>
+
+      <article class="doc-main">
+        <section class="guide-section" id="first-graph">
+          <h2><span class="sec-no">01</span>Install and build a graph</h2>
+          <p>Add the module to a MoonBit project. Only the packages you import are pulled into the build; the module has one dependency, <code>moongraph</code>, for the in-memory topology.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>Shell</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre><code>moon add moonbitstack/moonpgq</code></pre>
+          </div>
+          <p>A graph is built by adding vertices and connecting them. <code>@memory.Store</code> implements the <code>@moonpgq.Graph</code> contract and stores properties beside the topology.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  let ada = graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+    ("role", @moonpgq.Value::Text("engineer")),
+  ])
+  let atlas = graph.add(@moonpgq.Value::Text("atlas"), "project", [
+    ("name", @moonpgq.Value::Text("atlas")),
+  ])
+  graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
+  |> ignore
+  let names = @gremlin.run(graph, "g.V().hasLabel('project').values('name')")
+  assert_eq(names.map(fn(value) { value.to_text() }), ["atlas"])
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>atlas</code></pre>
+          </div>
+          <div class="note"><strong>Targets.</strong> The library and every example compile on <code>wasm</code>, <code>wasm-gc</code>, <code>js</code> and <code>native</code>. There is no runtime dependency and no async surface.</div>
+        </section>
+
+        <section class="guide-section" id="gremlin">
+          <h2><span class="sec-no">02</span>Traverse with Gremlin</h2>
+          <p>A Gremlin query is <code>g</code> followed by steps. <code>@gremlin.parse</code> returns the traversal plan; <code>@gremlin.run</code> parses and executes it in one call. Steps read their arguments in the usual TinkerPop order, with labels, predicates and modulators attached by <code>by()</code>.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  let ada = graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+    ("role", @moonpgq.Value::Text("engineer")),
+  ])
+  let bo = graph.add(@moonpgq.Value::Text("bo"), "person", [
+    ("name", @moonpgq.Value::Text("bo")),
+    ("role", @moonpgq.Value::Text("engineer")),
+  ])
+  let atlas = graph.add(@moonpgq.Value::Text("atlas"), "project", [
+    ("name", @moonpgq.Value::Text("atlas")),
+  ])
+  graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
+  |> ignore
+  graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
+  |> ignore
+  let engineers = @gremlin.run(
+    graph,
+    "g.V().hasLabel('person').has('role', 'engineer').values('name').order()",
+  )
+  assert_eq(engineers.map(fn(value) { value.to_text() }), ["ada", "bo"])
+
+  let plan = @gremlin.parse("g.V().has('name','ada').out('works_on').count()")
+  assert_eq(plan.steps.map(fn(step) { step.to_text() }), [
+    "V()", "has(name)", "out(works_on)", "count()",
+  ])
+  let counted = @gremlin.run(graph, "g.V().has('name','ada').out('works_on').count()")
+  assert_eq(counted.map(fn(value) { value.to_text() }), ["1"])
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>engineers: ada, bo
+plan (4 steps): V() | has(name) | out(works_on) | count()
+count: 1</code></pre>
+          </div>
+          <p>The step set covers adjacency (<code>out</code>, <code>in</code>, <code>both</code>, the edge variants and the vertex steps), filters (<code>has</code>, <code>where</code>, <code>filter</code>, <code>not</code>, <code>and</code>, <code>or</code>, <code>is</code>, <code>dedup</code>, path predicates), maps (<code>values</code>, <code>valueMap</code>, <code>elementMap</code>, <code>properties</code>), folds and reductions, branching (<code>choose</code>, <code>coalesce</code>, <code>optional</code>, <code>union</code>), <code>repeat</code> with <code>until</code>/<code>emit</code>/<code>times</code>, side effects (<code>aggregate</code>, <code>store</code>, <code>cap</code>, <code>sideEffect</code>) and the writes <code>addV</code>, <code>addE</code>, <code>property</code> and <code>drop</code>.</p>
+        </section>
+
+        <section class="guide-section" id="cypher">
+          <h2><span class="sec-no">03</span>Read with openCypher</h2>
+          <p>The <code>cypher</code> package parses a query into clauses and executes it against any <code>&amp;Graph</code>. A result is a <code>Table</code> with column names and rows of <code>Value</code>s; elements come back as values, so a row can carry a whole vertex.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  let ada = graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+    ("role", @moonpgq.Value::Text("engineer")),
+  ])
+  let bo = graph.add(@moonpgq.Value::Text("bo"), "person", [
+    ("name", @moonpgq.Value::Text("bo")),
+    ("role", @moonpgq.Value::Text("engineer")),
+  ])
+  let cy = graph.add(@moonpgq.Value::Text("cy"), "person", [
+    ("name", @moonpgq.Value::Text("cy")),
+    ("role", @moonpgq.Value::Text("designer")),
+  ])
+  let atlas = graph.add(@moonpgq.Value::Text("atlas"), "project", [
+    ("name", @moonpgq.Value::Text("atlas")),
+    ("year", @moonpgq.Value::Int(2024L)),
+  ])
+  let beacon = graph.add(@moonpgq.Value::Text("beacon"), "project", [
+    ("name", @moonpgq.Value::Text("beacon")),
+    ("year", @moonpgq.Value::Int(2025L)),
+  ])
+  graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
+  |> ignore
+  graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
+  |> ignore
+  graph.connect(@moonpgq.Value::Text("e3"), "works_on", bo.id(), beacon.id(), [])
+  |> ignore
+  graph.connect(@moonpgq.Value::Text("e4"), "works_on", cy.id(), beacon.id(), [])
+  |> ignore
+  let table = @cypher.run(
+    graph,
+    "MATCH (p:person)-[:works_on]->(pr:project) " +
+    "RETURN pr.name AS project, count(p) AS crew ORDER BY project",
+  )
+  assert_eq(table.columns, ["project", "crew"])
+  let rows = table.rows.map(fn(row) {
+    row.map(fn(value) { value.to_text() }).join(" | ")
+  })
+  assert_eq(rows, ["atlas | 2", "beacon | 2"])
+  let engineers = @cypher.run(
+    graph,
+    "MATCH (p:person) WHERE p.role = 'engineer' RETURN p.name AS name ORDER BY name",
+  )
+  assert_eq(engineers.rows.map(fn(row) { row[0].to_text() }), ["ada", "bo"])
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>columns: project | crew
+atlas | 2
+beacon | 2
+
+engineers: ada, bo</code></pre>
+          </div>
+          <p>Read clauses include <code>MATCH</code>, <code>OPTIONAL MATCH</code>, <code>WHERE</code>, <code>WITH</code> (with grouping and sorting), <code>UNWIND</code>, <code>RETURN</code> with <code>DISTINCT</code>, <code>ORDER BY</code>, <code>SKIP</code> and <code>LIMIT</code>, variable-length relationships, list and map expressions, <code>CASE</code> and the common aggregation functions.</p>
+        </section>
+
+        <section class="guide-section" id="writes">
+          <h2><span class="sec-no">04</span>Write and delete</h2>
+          <p>Write clauses run through the same parser and execution loop. <code>CREATE</code> adds new vertices and edges, <code>MERGE</code> reuses a match, <code>SET</code> and <code>REMOVE</code> edit properties, and <code>DELETE</code> or <code>DETACH DELETE</code> remove elements.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  @cypher.run(
+    graph,
+    "CREATE (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+  )
+  |> ignore
+  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |> ignore
+  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |> ignore
+  assert_eq(graph.vertex_count(), 2)
+
+  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) SET a.role = 'lead'") |> ignore
+  let table = @cypher.run(
+    graph,
+    "MATCH (a:person {name: 'ada'})-[:works_on]->(p:project) " +
+    "RETURN a.role AS role, p.name AS project",
+  )
+  assert_eq(table.rows.map(fn(row) { row.map(fn(value) { value.to_text() }).join(" | ") }), [
+    "lead | atlas",
+  ])
+
+  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) DETACH DELETE a") |> ignore
+  assert_eq(graph.vertex_count(), 1)
+  assert_eq(graph.edge_count(), 0)
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>after two MERGEs: 2 vertices
+role | project
+lead | atlas
+after DETACH DELETE: 1 vertex, 0 edges</code></pre>
+          </div>
+          <div class="note"><strong>Read-only stores.</strong> A store that implements only the read half of the contract raises <code>Refused::NotWritable</code> when a write clause touches it, instead of silently ignoring the write.</div>
+        </section>
+
+        <section class="guide-section" id="gql">
+          <h2><span class="sec-no">05</span>ISO GQL on the same engine</h2>
+          <p>The <code>gql</code> package covers an ISO/IEC 39075 subset: the pattern syntax is shared, <code>FILTER</code> takes the place of <code>WHERE</code>, and <code>INSERT</code> adds data. <code>@gql.run</code> lowers the query to openCypher and hands it to <code>@cypher.run</code>, so every graph and write the Cypher engine supports works here too.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  @gql.run(
+    graph,
+    "INSERT (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+  )
+  |> ignore
+  let table = @gql.run(
+    graph,
+    "MATCH (p:person)-[:works_on]->(pr:project) " +
+    "FILTER pr.name = 'atlas' RETURN p.name AS person, pr.name AS project",
+  )
+  assert_eq(table.columns, ["person", "project"])
+  assert_eq(table.rows.map(fn(row) { row.map(fn(value) { value.to_text() }).join(" | ") }), [
+    "ada | atlas",
+  ])
+  assert_eq(
+    @gql.lower_to_cypher("INSERT (n:person) FILTER n.name = 'ada'"),
+    "CREATE (n:person) WHERE n.name = 'ada'",
+  )
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>person | project
+ada | atlas
+
+lower_to_cypher: CREATE (n:person) WHERE n.name = 'ada'</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead><tr><th>ISO GQL spellings</th><th>Lowered openCypher</th></tr></thead>
+              <tbody>
+                <tr><td><code>INSERT</code></td><td><code>CREATE</code></td></tr>
+                <tr><td><code>FILTER</code></td><td><code>WHERE</code></td></tr>
+                <tr><td><code>MATCH</code>, <code>RETURN</code>, <code>ORDER BY</code>, <code>SKIP</code>, <code>LIMIT</code></td><td>Handled by the shared parser and executor</td></tr>
+                <tr><td><code>SET</code>, <code>REMOVE</code>, <code>DELETE</code>, <code>DETACH DELETE</code></td><td>Handled by the shared write clauses</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="guide-section" id="proj">
+          <h2><span class="sec-no">06</span>Analytics with proj</h2>
+          <p><code>proj</code> projects any <code>&amp;Graph</code> into a <code>moongraph</code> topology by vertex label and edge label, runs the algorithm on that topology, and translates the result back to the original vertex ids. <code>to_graphson</code> exports the property graph as GraphSON 3.0 JSON.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::new()
+  let ada = graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+  ])
+  let bo = graph.add(@moonpgq.Value::Text("bo"), "person", [
+    ("name", @moonpgq.Value::Text("bo")),
+  ])
+  let atlas = graph.add(@moonpgq.Value::Text("atlas"), "project", [
+    ("name", @moonpgq.Value::Text("atlas")),
+  ])
+  graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
+  |> ignore
+  graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
+  |> ignore
+  let ranked = @proj.pagerank(graph)
+  assert_eq(ranked.length(), 3)
+  let path = @proj.shortest_path(graph, ada.id(), atlas.id())
+  let route = match path {
+    Some(ids) => ids.map(fn(id) { id.to_text() }).join(" -> ")
+    None => "none"
+  }
+  assert_eq(route, "ada -> atlas")
+  let doc = @proj.to_graphson(graph)
+  assert_eq(doc.contains("\"@type\":\"tinker:graph\""), true)
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>ranked vertices: 3
+shortest path: ada -> atlas
+GraphSON starts with: {"@type":"tinker:graph","@value":{...</code></pre>
+          </div>
+          <p><code>pagerank</code> returns a score per original vertex id; <code>shortest_path</code> returns the ids on the shortest route or <code>None</code> when no path exists.</p>
+        </section>
+
+        <section class="guide-section" id="custom-store">
+          <h2><span class="sec-no">07</span>Your own store</h2>
+          <p>Everything above is written against <code>@moonpgq.Graph</code>. Implement that trait and the Gremlin parser, the Cypher executor and the GQL lowering all run against your data without a line of glue. A read-only backend can raise <code>Refused::NotWritable</code> from the mutating methods.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>fn names_on(graph : &amp;@moonpgq.Graph, label : String) -> Array[String] {
+  graph.vertices_with_label(label).map(fn(vertex) {
+    vertex.property("name").map(fn(value) { value.to_text() }).unwrap_or(vertex.key())
+  }).to_array()
+}
+
+test {
+  let graph = @memory.Store::new()
+  graph.add(@moonpgq.Value::Text("ada"), "person", [
+    ("name", @moonpgq.Value::Text("ada")),
+  ])
+  |> ignore
+  assert_eq(names_on(graph, "person"), ["ada"])
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>names_on(graph, "person") = ["ada"]</code></pre>
+          </div>
+          <p>The contract has three groups of methods: counting and identity (<code>uid</code>, <code>directed</code>, <code>vertex_count</code>, <code>edge_count</code>), lookups and enumeration (<code>vertex</code>, <code>edge</code>, <code>vertices</code>, <code>edges</code>, label and property lookups, adjacency, properties), and writes (<code>add_vertex</code>, <code>add_edge</code>, <code>put_property</code>, <code>append_property</code>, <code>drop_*</code>, <code>clear</code>). Default methods cover <code>drop_property</code> and cardinality writes.</p>
+        </section>
+
+        <section class="guide-section" id="semantics">
+          <h2><span class="sec-no">08</span>Semantics to remember</h2>
+          <p>A few rules follow from the property-graph model and the design of the engine. Knowing them up front saves a debugging session later.</p>
+          <div class="code-plate compact">
+            <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <pre data-lang="mbt"><code>test {
+  let graph = @memory.Store::open(multi_valued=true)
+  let marko = graph.add(@moonpgq.Value::Text("marko"), "person", [])
+  graph.add_property(
+    @moonpgq.Element::Vertex(marko),
+    "location",
+    @moonpgq.Value::Text("san diego"),
+  )
+  graph.add_property(
+    @moonpgq.Element::Vertex(marko),
+    "location",
+    @moonpgq.Value::Text("santa fe"),
+  )
+  assert_eq(marko.values("location").length(), 2)
+  let refused = Ok(@gremlin.run(graph, "g.V().out(")) catch {
+    error => Err(error)
+  }
+  assert_eq(refused is Err(_), true)
+}</code></pre>
+          </div>
+          <div class="output-plate">
+            <span class="output-tag">Output</span>
+            <pre><code>values on "location": 2
+malformed query refused: true</code></pre>
+          </div>
+          <ul>
+            <li><strong>Elements compare by graph and id.</strong> Two vertices with the same id in different stores are never equal. <code>Value::equals</code> treats integers and doubles by numeric value.</li>
+            <li><strong>Multi-valued keys are lists in order.</strong> Use <code>Store::open(multi_valued=true)</code> to make <code>property</code> append, or write explicit <code>Cardinality</code> values with <code>put_property_cardinality</code>.</li>
+            <li><strong>Unbounded variable-length patterns stop at eight hops.</strong> Write <code>*1..n</code> when a walk has to go further; <code>repeat</code> loops stop at <code>times</code>, <code>until</code> or the default cap.</li>
+            <li><strong>Errors are values.</strong> Parsers and executors raise <code>@moonpgq.Refused</code> with one of four shapes: <code>Malformed</code>, <code>Unsupported</code>, <code>Mismatch</code> or <code>NotWritable</code>. Turn it into a result with <code>Ok(...) catch { error => Err(error) }</code>.</li>
+            <li><strong>Traversal text round-trips the plan, not every predicate.</strong> Use the <code>Traversal</code> value for execution; <code>to_text()</code> is a readable summary.</li>
+            <li><strong>Writes change the store as steps run.</strong> A read-only query leaves it untouched; a write clause or <code>addV</code>/<code>addE</code>/<code>property</code>/<code>drop</code> step mutates it immediately.</li>
+          </ul>
+          <p>Ready for the full symbol list? Open the <a href="api.html">API reference</a>, or run the queries above in the <a href="showcase.html">workbench</a>.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="moonpgq home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-word">moon<em>pgq</em></span>
+          </a>
+          <p>Property-graph queries in MoonBit: Gremlin traversals, openCypher queries and ISO GQL over one store contract.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="guide.html">Field guide</a></li>
+            <li><a href="showcase.html">Workbench</a></li>
+            <li><a href="api.html">API reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="api.html#moonpgq-top">Core package</a></li>
+            <li><a href="api.html#gremlin-top">Gremlin</a></li>
+            <li><a href="api.html#cypher-top">openCypher</a></li>
+            <li><a href="api.html#gql-top">ISO GQL</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Repository</h2>
+          <ul>
+            <li><a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">GitHub · moonbitstack/moonpgq</a></li>
+            <li><a href="https://mooncakes.io/docs/#/moonbitstack/moonpgq/" target="_blank" rel="noopener">mooncakes package</a></li>
+            <li><a href="https://github.com/moonbitstack/moonpgq/blob/master/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 moonbitstack · Built with MoonBit</span>
+        <a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">← Back to the repository on GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

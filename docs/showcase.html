@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workbench — moonpgq</title>
+  <meta name="description" content="Run Gremlin, openCypher and ISO GQL side by side on one property graph, with live results, a matched subgraph, the parsed plan and a cross-dialect equivalence check.">
+  <meta name="theme-color" content="#0C4B33">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      try {
+        var mode = sessionStorage.getItem("moonpgq.theme");
+        var zone = sessionStorage.getItem("moonpgq.tz") || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        var theme = mode === "light" || mode === "dark" ? mode : mode === "scheduled"
+          ? (parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) >= 7 && parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" }).format(new Date()), 10) < 19 ? "light" : "dark")
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {}
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="moonpgq home">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+        <span class="brand-word">moon<em>pgq</em></span>
+        <span class="brand-tag">property graph<br>query engine</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a href="api.html">API</a>
+        <a href="showcase.html" aria-current="page">Workbench</a>
+        <a class="nav-github" href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="finish-trigger" type="button" data-theme-switch aria-expanded="false" aria-controls="theme-panel" title="Paper finish and daylight timezone">
+        <span class="swatch" aria-hidden="true"></span>
+        <span class="finish-label">Finish · <span data-theme-label>System</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
+      <h2>Paper finish</h2>
+      <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
+      <div class="finish-group">
+        <span class="finish-label" id="finish-mode-label">Surface</span>
+        <div class="finish-grid" role="group" aria-labelledby="finish-mode-label">
+          <button type="button" class="finish-option" data-theme-option="system">System</button>
+          <button type="button" class="finish-option" data-theme-option="light">Light</button>
+          <button type="button" class="finish-option" data-theme-option="dark">Dark</button>
+          <button type="button" class="finish-option" data-theme-option="scheduled">Scheduled</button>
+        </div>
+      </div>
+      <div class="finish-group">
+        <label class="finish-label" for="tz-input">Daylight timezone · IANA</label>
+        <form class="tz-form" data-tz-form>
+          <input id="tz-input" data-tz-input type="text" value="UTC" spellcheck="false" autocomplete="off" placeholder="Europe/Berlin">
+          <button type="submit">Set</button>
+        </form>
+        <div class="tz-presets">
+          <button type="button" data-tz-preset="UTC">UTC</button>
+          <button type="button" data-tz-preset="Europe/London">Europe/London</button>
+          <button type="button" data-tz-preset="Europe/Berlin">Europe/Berlin</button>
+          <button type="button" data-tz-preset="America/New_York">America/New_York</button>
+          <button type="button" data-tz-preset="Asia/Shanghai">Asia/Shanghai</button>
+          <button type="button" data-tz-preset="Asia/Tokyo">Asia/Tokyo</button>
+          <button type="button" data-tz-preset="Australia/Sydney">Australia/Sydney</button>
+        </div>
+        <p class="tz-status" data-tz-status aria-live="polite"></p>
+        <p class="theme-clock" data-theme-clock></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Interactive showpiece</span>
+        <h1>The three-dialect workbench.</h1>
+        <p>One property graph, three query languages, one compiled MoonBit engine. Switch dialect tabs, edit the query, and watch the result table, matched subgraph, parsed plan and cross-dialect check update together.</p>
+        <div class="hero-meta">
+          <span>Engine <strong>browser build of src/examples/browser</strong></span>
+          <span>Data <strong>Greenwood Studio fixture graph</strong></span>
+          <span>Live <strong>run on the MoonBit engine</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap showcase-shell">
+      <div class="showcase-workbench">
+        <div class="workbench" data-workbench>
+          <div class="wb-top">
+            <span class="wb-stamp"><i class="wb-live-dot" aria-hidden="true"></i>Live engine · compiled from src/examples/browser</span>
+            <a class="wb-link" href="guide.html">Read how it works ↗</a>
+          </div>
+          <div class="wb-tabs" role="tablist" aria-label="Query dialect" data-role="tabs">
+            <button class="wb-tab is-active" type="button" role="tab" aria-selected="true" data-dialect="gremlin"><span>Gremlin</span><span class="tab-index">01</span></button>
+            <button class="wb-tab" type="button" role="tab" aria-selected="false" data-dialect="cypher"><span>openCypher</span><span class="tab-index">02</span></button>
+            <button class="wb-tab" type="button" role="tab" aria-selected="false" data-dialect="gql"><span>ISO GQL</span><span class="tab-index">03</span></button>
+          </div>
+          <div class="wb-body">
+            <div class="wb-scenarios" role="tablist" aria-label="Questions" data-role="scenarios"></div>
+            <p class="wb-question" data-role="question"></p>
+            <label class="wb-query">
+              <span>Query · editable · Ctrl+Enter runs</span>
+              <textarea data-role="query" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Query text"></textarea>
+            </label>
+            <div class="wb-actions">
+              <button class="wb-run" type="button" data-role="run"><span class="run-icon" aria-hidden="true"></span>Run query</button>
+              <button class="wb-reset" type="button" data-role="reset">Reset preset</button>
+              <span class="wb-status" data-role="status" aria-live="polite">Loading engine…</span>
+            </div>
+            <div class="wb-grid">
+              <section class="wb-panel">
+                <div class="wb-panel-head"><strong>Result set</strong><span data-role="result-head">—</span></div>
+                <div class="wb-result" data-role="table"></div>
+              </section>
+              <section class="wb-panel wb-graph">
+                <div class="wb-panel-head"><strong>Matched subgraph</strong><span>Greenwood Studio</span></div>
+                <div data-role="graph"></div>
+                <div class="wb-legend" data-role="graph-legend"></div>
+                <div class="wb-inspector" data-role="inspector"></div>
+              </section>
+            </div>
+            <div class="wb-lower">
+              <section class="wb-panel wb-plan">
+                <div class="wb-plan-head"><h4>Execution plan</h4><span class="wb-plan-count" data-role="plan-count"></span></div>
+                <ol class="plan-list" data-role="plan"></ol>
+              </section>
+              <section class="wb-panel wb-equiv">
+                <div class="wb-equiv-head"><h4>Cross-dialect check</h4></div>
+                <div class="equiv-chips" data-role="equiv"></div>
+                <p class="equiv-badge" data-role="equiv-badge"></p>
+                <p class="equiv-note" data-role="equiv-note"></p>
+              </section>
+            </div>
+          </div>
+        </div>
+        <noscript><p style="margin-top: 14px; color: var(--ink-soft);">Enable JavaScript to run the three-dialect bench against the compiled MoonBit engine.</p></noscript>
+      </div>
+
+      <div class="panel-notes reveal">
+        <article class="panel-note">
+          <span class="eyebrow">Result set</span>
+          <h3>Values, not screenshots</h3>
+          <p>Elements come back as <code>Vertex</code> and <code>Edge</code> values, so the table renders them as chips with their ids. Click a chip or a graph node to inspect every property the engine returned.</p>
+        </article>
+        <article class="panel-note">
+          <span class="eyebrow">Matched subgraph</span>
+          <h3>The answer mapped back</h3>
+          <p>The graph panel draws the whole Greenwood Studio graph from the engine's JSON. Vertices and edges referenced by the current result light up; edges between two matched vertices are included even when the query projected only vertices.</p>
+        </article>
+        <article class="panel-note">
+          <span class="eyebrow">Plan &amp; equivalence</span>
+          <h3>Parse first, compare after</h3>
+          <p>The plan is read from the real parsed form: each Gremlin step or Cypher/GQL clause is shown in order. The equivalence strip runs all three preset queries and compares canonical rows by element identity and typed scalar value.</p>
+        </article>
+      </div>
+
+      <div class="reveal">
+        <h2 class="group-title">Things to try</h2>
+        <div class="try-strip">
+          <div class="try-item">Switch between the <strong>Gremlin</strong>, <strong>openCypher</strong> and <strong>ISO GQL</strong> tabs on "The Atlas crew": all three return the same two people, the same two edges and the same project.</div>
+          <div class="try-item">Choose <strong>How large is the Atlas crew?</strong> to see an aggregation row: a whole project element next to an integer count.</div>
+          <div class="try-item">Edit a query until it is wrong, for example remove the closing parenthesis in Gremlin, and press <strong>Run</strong>: the error panel reports the engine's refusal without a console error.</div>
+          <div class="try-item">Try <code>g.V().hasLabel('person').values('name').order()</code> in Gremlin, or <code>MATCH (p:person) RETURN p.name AS name ORDER BY name</code> in openCypher. The graph dims unrelated elements as the result changes.</div>
+          <div class="try-item">Switch the surface to <strong>Scheduled</strong> from the Finish control in the header and set an IANA timezone such as <code>Pacific/Auckland</code> to see the page follow daylight hours there.</div>
+          <div class="try-item">Both the home page and this page call the same compiled bundle at <code>engine/moonpgq.js</code>; the bundle is built from <code>src/examples/browser</code> during the docs workflow.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="moonpgq home">
+            <img class="brand-mark" src="assets/logo.svg" alt="" width="44" height="44">
+            <span class="brand-word">moon<em>pgq</em></span>
+          </a>
+          <p>Property-graph queries in MoonBit: Gremlin traversals, openCypher queries and ISO GQL over one store contract.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="index.html">Overview</a></li>
+            <li><a href="guide.html">Field guide</a></li>
+            <li><a href="showcase.html">Workbench</a></li>
+            <li><a href="api.html">API reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Reference</h2>
+          <ul>
+            <li><a href="api.html#moonpgq-top">Core package</a></li>
+            <li><a href="api.html#gremlin-top">Gremlin</a></li>
+            <li><a href="api.html#cypher-top">openCypher</a></li>
+            <li><a href="api.html#gql-top">ISO GQL</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Repository</h2>
+          <ul>
+            <li><a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">GitHub · moonbitstack/moonpgq</a></li>
+            <li><a href="https://mooncakes.io/docs/#/moonbitstack/moonpgq/" target="_blank" rel="noopener">mooncakes package</a></li>
+            <li><a href="https://github.com/moonbitstack/moonpgq/blob/master/LICENSE" target="_blank" rel="noopener">Apache-2.0 license</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 moonbitstack · Built with MoonBit</span>
+        <a href="https://github.com/moonbitstack/moonpgq" target="_blank" rel="noopener">← Back to the repository on GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/workbench.js"></script>
+</body>
+</html>
