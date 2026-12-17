@@ -1,0 +1,13 @@
+// The browser glue for the documentation site. It holds a demo property graph
+// and the three-dialect scenarios, runs them through the library and hands the
+// page JSON; it is not part of the published module.
+
+import {
+  "moonbitstack/moonpgq" @pgq,
+  "moonbitstack/moonpgq/memory",
+  "moonbitstack/moonpgq/gremlin",
+  "moonbitstack/moonpgq/cypher",
+  "moonbitstack/moonpgq/gql",
+}
+
+pkgtype(kind: "foreign_library")
