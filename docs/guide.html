@@ -142,7 +142,7 @@
     ("name", @moonpgq.Value::Text("atlas")),
   ])
   graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   let names = @gremlin.run(graph, "g.V().hasLabel('project').values('name')")
   assert_eq(names.map(fn(value) { value.to_text() }), ["atlas"])
 }</code></pre>
@@ -173,12 +173,11 @@
     ("name", @moonpgq.Value::Text("atlas")),
   ])
   graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   let engineers = @gremlin.run(
-    graph,
-    "g.V().hasLabel('person').has('role', 'engineer').values('name').order()",
+    graph, "g.V().hasLabel('person').has('role', 'engineer').values('name').order()",
   )
   assert_eq(engineers.map(fn(value) { value.to_text() }), ["ada", "bo"])
 
@@ -186,7 +185,9 @@
   assert_eq(plan.steps.map(fn(step) { step.to_text() }), [
     "V()", "has(name)", "out(works_on)", "count()",
   ])
-  let counted = @gremlin.run(graph, "g.V().has('name','ada').out('works_on').count()")
+  let counted = @gremlin.run(
+    graph, "g.V().has('name','ada').out('works_on').count()",
+  )
   assert_eq(counted.map(fn(value) { value.to_text() }), ["1"])
 }</code></pre>
           </div>
@@ -227,16 +228,16 @@ count: 1</code></pre>
     ("year", @moonpgq.Value::Int(2025L)),
   ])
   graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   graph.connect(@moonpgq.Value::Text("e3"), "works_on", bo.id(), beacon.id(), [])
-  |> ignore
+  |&gt; ignore
   graph.connect(@moonpgq.Value::Text("e4"), "works_on", cy.id(), beacon.id(), [])
-  |> ignore
+  |&gt; ignore
   let table = @cypher.run(
     graph,
-    "MATCH (p:person)-[:works_on]->(pr:project) " +
+    "MATCH (p:person)-[:works_on]-&gt;(pr:project) " +
     "RETURN pr.name AS project, count(p) AS crew ORDER BY project",
   )
   assert_eq(table.columns, ["project", "crew"])
@@ -245,8 +246,7 @@ count: 1</code></pre>
   })
   assert_eq(rows, ["atlas | 2", "beacon | 2"])
   let engineers = @cypher.run(
-    graph,
-    "MATCH (p:person) WHERE p.role = 'engineer' RETURN p.name AS name ORDER BY name",
+    graph, "MATCH (p:person) WHERE p.role = 'engineer' RETURN p.name AS name ORDER BY name",
   )
   assert_eq(engineers.rows.map(fn(row) { row[0].to_text() }), ["ada", "bo"])
 }</code></pre>
@@ -270,25 +270,28 @@ engineers: ada, bo</code></pre>
             <pre data-lang="mbt"><code>test {
   let graph = @memory.Store::new()
   @cypher.run(
-    graph,
-    "CREATE (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+    graph, "CREATE (ada:person {name: 'ada'})-[:works_on]-&gt;(atlas:project {name: 'atlas'})",
   )
-  |> ignore
-  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |> ignore
-  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |> ignore
+  |&gt; ignore
+  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |&gt; ignore
+  @cypher.run(graph, "MERGE (a:person {name: 'ada'})") |&gt; ignore
   assert_eq(graph.vertex_count(), 2)
 
-  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) SET a.role = 'lead'") |> ignore
+  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) SET a.role = 'lead'")
+  |&gt; ignore
   let table = @cypher.run(
     graph,
-    "MATCH (a:person {name: 'ada'})-[:works_on]->(p:project) " +
+    "MATCH (a:person {name: 'ada'})-[:works_on]-&gt;(p:project) " +
     "RETURN a.role AS role, p.name AS project",
   )
-  assert_eq(table.rows.map(fn(row) { row.map(fn(value) { value.to_text() }).join(" | ") }), [
-    "lead | atlas",
-  ])
+  assert_eq(
+    table.rows.map(fn(row) {
+      row.map(fn(value) { value.to_text() }).join(" | ")
+    }),
+    ["lead | atlas"],
+  )
 
-  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) DETACH DELETE a") |> ignore
+  @cypher.run(graph, "MATCH (a:person {name: 'ada'}) DETACH DELETE a") |&gt; ignore
   assert_eq(graph.vertex_count(), 1)
   assert_eq(graph.edge_count(), 0)
 }</code></pre>
@@ -311,19 +314,21 @@ after DETACH DELETE: 1 vertex, 0 edges</code></pre>
             <pre data-lang="mbt"><code>test {
   let graph = @memory.Store::new()
   @gql.run(
-    graph,
-    "INSERT (ada:person {name: 'ada'})-[:works_on]->(atlas:project {name: 'atlas'})",
+    graph, "INSERT (ada:person {name: 'ada'})-[:works_on]-&gt;(atlas:project {name: 'atlas'})",
   )
-  |> ignore
+  |&gt; ignore
   let table = @gql.run(
     graph,
-    "MATCH (p:person)-[:works_on]->(pr:project) " +
+    "MATCH (p:person)-[:works_on]-&gt;(pr:project) " +
     "FILTER pr.name = 'atlas' RETURN p.name AS person, pr.name AS project",
   )
   assert_eq(table.columns, ["person", "project"])
-  assert_eq(table.rows.map(fn(row) { row.map(fn(value) { value.to_text() }).join(" | ") }), [
-    "ada | atlas",
-  ])
+  assert_eq(
+    table.rows.map(fn(row) {
+      row.map(fn(value) { value.to_text() }).join(" | ")
+    }),
+    ["ada | atlas"],
+  )
   assert_eq(
     @gql.lower_to_cypher("INSERT (n:person) FILTER n.name = 'ada'"),
     "CREATE (n:person) WHERE n.name = 'ada'",
@@ -367,17 +372,17 @@ lower_to_cypher: CREATE (n:person) WHERE n.name = 'ada'</code></pre>
     ("name", @moonpgq.Value::Text("atlas")),
   ])
   graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   graph.connect(@moonpgq.Value::Text("e2"), "works_on", bo.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   let ranked = @proj.pagerank(graph)
   assert_eq(ranked.length(), 3)
   let path = @proj.shortest_path(graph, ada.id(), atlas.id())
   let route = match path {
-    Some(ids) => ids.map(fn(id) { id.to_text() }).join(" -> ")
-    None => "none"
+    Some(ids) =&gt; ids.map(fn(id) { id.to_text() }).join(" -&gt; ")
+    None =&gt; "none"
   }
-  assert_eq(route, "ada -> atlas")
+  assert_eq(route, "ada -&gt; atlas")
   let doc = @proj.to_graphson(graph)
   assert_eq(doc.contains("\"@type\":\"tinker:graph\""), true)
 }</code></pre>
@@ -396,10 +401,16 @@ GraphSON starts with: {"@type":"tinker:graph","@value":{...</code></pre>
           <p>Everything above is written against <code>@moonpgq.Graph</code>. Implement that trait and the Gremlin parser, the Cypher executor and the GQL lowering all run against your data without a line of glue. A read-only backend can raise <code>Refused::NotWritable</code> from the mutating methods.</p>
           <div class="code-plate compact">
             <div class="code-plate-bar"><span>MoonBit · test</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-            <pre data-lang="mbt"><code>fn names_on(graph : &amp;@moonpgq.Graph, label : String) -> Array[String] {
-  graph.vertices_with_label(label).map(fn(vertex) {
-    vertex.property("name").map(fn(value) { value.to_text() }).unwrap_or(vertex.key())
-  }).to_array()
+            <pre data-lang="mbt"><code>fn names_on(graph : &amp;@moonpgq.Graph, label : String) -&gt; Array[String] {
+  graph
+  .vertices_with_label(label)
+  .map(fn(vertex) {
+    vertex
+    .property("name")
+    .map(fn(value) { value.to_text() })
+    .unwrap_or(vertex.key())
+  })
+  .to_array()
 }
 
 test {
@@ -407,7 +418,7 @@ test {
   graph.add(@moonpgq.Value::Text("ada"), "person", [
     ("name", @moonpgq.Value::Text("ada")),
   ])
-  |> ignore
+  |&gt; ignore
   assert_eq(names_on(graph, "person"), ["ada"])
 }</code></pre>
           </div>
@@ -438,7 +449,7 @@ test {
   )
   assert_eq(marko.values("location").length(), 2)
   let refused = Ok(@gremlin.run(graph, "g.V().out(")) catch {
-    error => Err(error)
+    error =&gt; Err(error)
   }
   assert_eq(refused is Err(_), true)
 }</code></pre>

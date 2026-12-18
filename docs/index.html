@@ -261,7 +261,7 @@
     ("name", @moonpgq.Value::Text("atlas")),
   ])
   graph.connect(@moonpgq.Value::Text("e1"), "works_on", ada.id(), atlas.id(), [])
-  |> ignore
+  |&gt; ignore
   let names = @gremlin.run(graph, "g.V().hasLabel('project').values('name')")
   assert_eq(names.map(fn(value) { value.to_text() }), ["atlas"])
 }</code></pre>
@@ -275,16 +275,15 @@
   graph.add(@moonpgq.Value::Text("ada"), "person", [
     ("name", @moonpgq.Value::Text("ada")),
   ])
-  |> ignore
+  |&gt; ignore
   @cypher.run(
     graph,
-    "CREATE (a:person {name: 'ada'})-[:works_on]->(p:project {name: 'atlas'}) " +
+    "CREATE (a:person {name: 'ada'})-[:works_on]-&gt;(p:project {name: 'atlas'}) " +
     "RETURN a.name AS person, p.name AS project",
   )
-  |> ignore
+  |&gt; ignore
   let table = @cypher.run(
-    graph,
-    "MATCH (a:person)-[:works_on]->(p:project) RETURN a.name AS person, p.name AS project",
+    graph, "MATCH (a:person)-[:works_on]-&gt;(p:project) RETURN a.name AS person, p.name AS project",
   )
   assert_eq(table.columns, ["person", "project"])
   assert_eq(table.rows[0].map(fn(value) { value.to_text() }), ["ada", "atlas"])

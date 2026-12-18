@@ -249,6 +249,62 @@
     event.preventDefault();
   });
 
+  /* Code plates: token colouring and indentation guides rendered from the text
+     already in the block, so selection, copy and the no-script fallback keep
+     working. */
+  const TOKEN_RULES = [
+    ["com", /^\/\/[^\n]*/],
+    ["str", /^(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/],
+    ["kw", /^(?:pub|priv|fn|let|mut|test|if|else|match|for|in|while|return|raise|catch|try|async|struct|enum|trait|impl|type|guard|break|continue|loop|const|extern|true|false)\b/],
+    ["mod", /^@[A-Za-z_][A-Za-z0-9_]*/],
+    ["attr", /^#[A-Za-z_][A-Za-z0-9_]*/],
+    ["typ", /^[A-Z][A-Za-z0-9_]*\b/],
+    ["num", /^\d[\d_]*(?:\.\d+)?(?:[UL])?\b/],
+    ["fn", /^[a-z_][A-Za-z0-9_]*(?=\s*\()/],
+    ["op", /^(?:\|>|->|=>|<>|==|!=|<=|>=|&&|\|\||[=+\-*\/%<>!&|^~]+)/],
+  ];
+
+  function escapeCode(value) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightMoonBitLine(line) {
+    let out = "";
+    let rest = line;
+    const lead = rest.match(/^[ \t]*/)[0];
+    rest = rest.slice(lead.length);
+    const guides = Math.floor(lead.length / 2);
+    for (let i = 0; i < guides; i += 1) out += '<span class="ind">  </span>';
+    if (lead.length % 2 === 1) out += " ";
+    while (rest.length) {
+      let matched = false;
+      for (const [cls, re] of TOKEN_RULES) {
+        const hit = rest.match(re);
+        if (hit && hit[0].length) {
+          out += '<span class="tok-' + cls + '">' + escapeCode(hit[0]) + "</span>";
+          rest = rest.slice(hit[0].length);
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        out += escapeCode(rest[0]);
+        rest = rest.slice(1);
+      }
+    }
+    return out;
+  }
+
+  document.querySelectorAll('pre[data-lang="mbt"] > code').forEach(function (code) {
+    const pre = code.parentElement;
+    if (pre.dataset.highlighted === "true") return;
+    code.innerHTML = code.textContent.split("\n").map(function (line) {
+      return '<span class="code-line">' + highlightMoonBitLine(line) + "</span>";
+    }).join("\n");
+    pre.dataset.highlighted = "true";
+    pre.classList.add("is-highlighted");
+  });
+
   /* Reveal sections gently as they enter the page. */
   const revealables = document.querySelectorAll(".reveal");
   if (revealables.length && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

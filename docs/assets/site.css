@@ -24,6 +24,15 @@
   --code-bg-2: #07271b;
   --code-ink: #e8f5ec;
   --code-dim: #9fc5b0;
+  --code-kw: #8ce8be;
+  --code-str: #efc98c;
+  --code-num: #f2b088;
+  --code-typ: #a7e6e0;
+  --code-fn: #d8f7e7;
+  --code-mod: #b9f3d9;
+  --code-op: #7bdcb4;
+  --code-com: #7fa998;
+  --code-guide: rgba(140, 232, 190, 0.2);
   --brass: #9b7337;
   --brass-soft: #e9d7b4;
   --amber: #ae7429;
@@ -63,6 +72,15 @@ html[data-theme="dark"] {
   --code-bg-2: #020d09;
   --code-ink: #e5faf0;
   --code-dim: #89bfa8;
+  --code-kw: #7cf0c4;
+  --code-str: #f4d597;
+  --code-num: #f6b692;
+  --code-typ: #a9ecf0;
+  --code-fn: #e4fff3;
+  --code-mod: #baffea;
+  --code-op: #79e5c0;
+  --code-com: #6f9b8a;
+  --code-guide: rgba(140, 243, 203, 0.2);
   --brass: #d8b171;
   --brass-soft: #2a2416;
   --amber: #edc17c;
@@ -565,6 +583,7 @@ html[data-theme="dark"] .site-nav .nav-github {
 .finish-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   border: 1px solid color-mix(in srgb, var(--emerald-bright) 44%, transparent);
   background: color-mix(in srgb, var(--emerald) 9%, transparent);
@@ -574,6 +593,8 @@ html[data-theme="dark"] .site-nav .nav-github {
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   flex: 0 0 auto;
   transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -594,6 +615,7 @@ html[data-theme="dark"] .finish-trigger {
   width: 12px;
   height: 12px;
   border-radius: 50%;
+  flex: 0 0 auto;
   background: conic-gradient(from 210deg, #f7efdc 0 50%, #0c4b33 50% 82%, #44b78b 82% 100%);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--green-ink) 35%, transparent);
 }
@@ -606,6 +628,7 @@ html[data-theme="dark"] .finish-trigger .swatch {
 .finish-trigger .chev {
   width: 7px;
   height: 7px;
+  flex: 0 0 auto;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg) translateY(-2px);
@@ -659,7 +682,20 @@ html[data-theme="dark"] .finish-panel h2 {
   margin-bottom: 17px;
 }
 
-.finish-label {
+.finish-trigger .finish-label {
+  display: inline-block;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.finish-group .finish-label {
   display: block;
   font-family: var(--mono);
   font-size: 0.64rem;
@@ -670,7 +706,7 @@ html[data-theme="dark"] .finish-panel h2 {
   margin-bottom: 8px;
 }
 
-html[data-theme="dark"] .finish-label {
+html[data-theme="dark"] .finish-group .finish-label {
   color: var(--emerald-bright);
 }
 
@@ -2621,6 +2657,60 @@ html[data-theme="dark"] .code-plate-bar .dots i {
   white-space: pre;
 }
 
+/* Syntax colouring and indentation guides, applied at runtime from the
+   original text of each MoonBit block. */
+.code-plate .code-line {
+  display: inline;
+}
+
+.code-plate .code-line .ind {
+  display: inline-block;
+  height: 1.72em;
+  line-height: 1.72em;
+  vertical-align: top;
+  white-space: pre;
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(100% - 1px),
+    var(--code-guide) calc(100% - 1px)
+  );
+}
+
+.tok-kw {
+  color: var(--code-kw);
+  font-weight: 600;
+}
+
+.tok-str {
+  color: var(--code-str);
+}
+
+.tok-num {
+  color: var(--code-num);
+}
+
+.tok-typ {
+  color: var(--code-typ);
+}
+
+.tok-fn {
+  color: var(--code-fn);
+}
+
+.tok-mod {
+  color: var(--code-mod);
+  font-weight: 600;
+}
+
+.tok-op {
+  color: var(--code-op);
+}
+
+.tok-com {
+  color: var(--code-com);
+  font-style: italic;
+}
+
 .output-plate {
   border: 1px solid var(--rule);
   border-radius: 3px;
@@ -3261,6 +3351,21 @@ html[data-theme="dark"] .guide-section code {
   background: rgba(97, 224, 179, 0.07);
   border-color: rgba(140, 243, 203, 0.17);
   color: #d6f7e9;
+}
+
+/* Inline code in prose gets pills; code inside a plate keeps the plate's own
+   typography and surface. */
+.guide-section pre code,
+html[data-theme="dark"] .guide-section pre code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+  overflow-wrap: normal;
 }
 
 .code-plate.compact {
@@ -4637,7 +4742,8 @@ html[data-theme="dark"] .footer-grid {
     gap: 5px;
   }
   .finish-trigger .finish-label {
-    font-size: 0.66rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
   }
   .finish-trigger .chev {
     display: none;

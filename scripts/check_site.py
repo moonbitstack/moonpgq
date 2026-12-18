@@ -213,6 +213,16 @@ def check_assets():
     css = (DOCS / "assets" / "site.css").read_text(encoding="utf-8")
     if 'url("hero-constellation.svg")' not in css:
         errors.append("site.css does not use the hero constellation art")
+    for needle in (".finish-trigger .finish-label", "white-space: nowrap", ".tok-kw", ".code-line .ind"):
+        if needle not in css:
+            errors.append(f"site.css lacks {needle!r}")
+    script = (DOCS / "assets" / "site.js").read_text(encoding="utf-8")
+    for needle in ('pre[data-lang="mbt"]', "highlightMoonBitLine", "tok-"):
+        if needle not in script:
+            errors.append(f"site.js lacks {needle!r}")
+    workbench = (DOCS / "assets" / "workbench.js").read_text(encoding="utf-8")
+    if "fitQuery" not in workbench:
+        errors.append("workbench.js does not fit the query box to multiline queries")
     for name in PAGES:
         path = DOCS / name
         if path.exists() and "data-read-progress" not in path.read_text(encoding="utf-8"):

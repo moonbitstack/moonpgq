@@ -154,6 +154,12 @@ function initWorkbench(root) {
 
   function currentScenario() { return scenarios[scenarioIndex]; }
 
+  function fitQuery() {
+    queryInput.style.height = "auto";
+    const needed = queryInput.scrollHeight;
+    queryInput.style.height = Math.min(300, Math.max(96, needed + 2)) + "px";
+  }
+
   function loadScenario(index) {
     scenarioIndex = index;
     const scenario = currentScenario();
@@ -169,6 +175,7 @@ function initWorkbench(root) {
       button.setAttribute("aria-selected", active ? "true" : "false");
     });
     queryInput.value = queries[dialect];
+    fitQuery();
     selected = null;
     runAll();
   }
@@ -178,6 +185,7 @@ function initWorkbench(root) {
     queries[dialect] = queryInput.value;
     dialect = next;
     queryInput.value = queries[dialect];
+    fitQuery();
     tabs.querySelectorAll("button[data-dialect]").forEach(function (button) {
       const active = button.getAttribute("data-dialect") === dialect;
       button.classList.toggle("is-active", active);
@@ -530,6 +538,7 @@ function initWorkbench(root) {
   });
   queryInput.addEventListener("input", function () {
     queries[dialect] = queryInput.value;
+    fitQuery();
     window.clearTimeout(debounceTimer);
     debounceTimer = window.setTimeout(runAll, 320);
   });
@@ -552,9 +561,12 @@ function initWorkbench(root) {
     resetButton.addEventListener("click", function () {
       queries[dialect] = currentScenario().queries[dialect];
       queryInput.value = queries[dialect];
+      fitQuery();
       runAll();
     });
   }
+  window.addEventListener("resize", fitQuery);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuery);
 
   loadScenario(0);
 }
