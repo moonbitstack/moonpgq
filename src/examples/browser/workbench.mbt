@@ -34,33 +34,86 @@ fn scenarios() -> Array[Scenario] {
       id: "atlas-crew",
       title: "The Atlas crew",
       question: "Who works on Atlas, and through which edge?",
-      gremlin: "g.V().hasLabel('project').has('name','atlas').as('pr').inE('works_on').as('e').outV().as('p').order().by('name').select('p','e','pr')",
-      cypher: "MATCH (p:person)-[e:works_on]->(pr:project {name: 'atlas'}) RETURN p, e, pr ORDER BY p.name",
-      gql: "MATCH (p:person)-[e:works_on]->(pr:project) FILTER pr.name = 'atlas' RETURN p, e, pr ORDER BY p.name",
+      gremlin: "g.V()\n" +
+      "  .hasLabel('project')\n" +
+      "  .has('name', 'atlas')\n" +
+      "  .as('pr')\n" +
+      "  .inE('works_on')\n" +
+      "  .as('e')\n" +
+      "  .outV()\n" +
+      "  .as('p')\n" +
+      "  .order()\n" +
+      "  .by('name')\n" +
+      "  .select('p', 'e', 'pr')",
+      cypher: "MATCH (p:person)-[e:works_on]->(pr:project {name: 'atlas'})\n" +
+      "RETURN p, e, pr\n" +
+      "ORDER BY p.name",
+      gql: "MATCH (p:person)-[e:works_on]->(pr:project)\n" +
+      "FILTER pr.name = 'atlas'\n" +
+      "RETURN p, e, pr\n" +
+      "ORDER BY p.name",
     },
     {
       id: "bo-projects",
       title: "What Bo is building",
       question: "Which projects does Bo work on, oldest first?",
-      gremlin: "g.V().has('name','bo').as('p').outE('works_on').as('e').inV().as('pr').order().by('year').select('p','e','pr')",
-      cypher: "MATCH (p:person {name: 'bo'})-[e:works_on]->(pr:project) RETURN p, e, pr ORDER BY pr.year",
-      gql: "MATCH (p:person)-[e:works_on]->(pr:project) FILTER p.name = 'bo' RETURN p, e, pr ORDER BY pr.year",
+      gremlin: "g.V()\n" +
+      "  .has('name', 'bo')\n" +
+      "  .as('p')\n" +
+      "  .outE('works_on')\n" +
+      "  .as('e')\n" +
+      "  .inV()\n" +
+      "  .as('pr')\n" +
+      "  .order()\n" +
+      "  .by('year')\n" +
+      "  .select('p', 'e', 'pr')",
+      cypher: "MATCH (p:person {name: 'bo'})-[e:works_on]->(pr:project)\n" +
+      "RETURN p, e, pr\n" +
+      "ORDER BY pr.year",
+      gql: "MATCH (p:person)-[e:works_on]->(pr:project)\n" +
+      "FILTER p.name = 'bo'\n" +
+      "RETURN p, e, pr\n" +
+      "ORDER BY pr.year",
     },
     {
       id: "cy-peers",
       title: "Cy's collaborators",
       question: "Which people share a project with Cy?",
-      gremlin: "g.V().has('name','cy').as('p').out('works_on').in('works_on').as('peer').where('p', neq('peer')).dedup().order().by('name').select('p','peer')",
-      cypher: "MATCH (p:person {name: 'cy'})-[:works_on]->(:project)<-[:works_on]-(peer:person) WHERE peer <> p RETURN DISTINCT p, peer ORDER BY peer.name",
-      gql: "MATCH (p:person)-[:works_on]->(:project)<-[:works_on]-(peer:person) FILTER p.name = 'cy' AND peer <> p RETURN DISTINCT p, peer ORDER BY peer.name",
+      gremlin: "g.V()\n" +
+      "  .has('name', 'cy')\n" +
+      "  .as('p')\n" +
+      "  .out('works_on')\n" +
+      "  .in('works_on')\n" +
+      "  .as('peer')\n" +
+      "  .where('p', neq('peer'))\n" +
+      "  .dedup()\n" +
+      "  .order()\n" +
+      "  .by('name')\n" +
+      "  .select('p', 'peer')",
+      cypher: "MATCH (p:person {name: 'cy'})-[:works_on]->(:project)<-[:works_on]-(peer:person)\n" +
+      "WHERE peer <> p\n" +
+      "RETURN DISTINCT p, peer\n" +
+      "ORDER BY peer.name",
+      gql: "MATCH (p:person)-[:works_on]->(:project)<-[:works_on]-(peer:person)\n" +
+      "FILTER p.name = 'cy' AND peer <> p\n" +
+      "RETURN DISTINCT p, peer\n" +
+      "ORDER BY peer.name",
     },
     {
       id: "atlas-crew-size",
       title: "How large is the Atlas crew?",
       question: "Count the people who work on Atlas, next to the project.",
-      gremlin: "g.V().hasLabel('project').has('name','atlas').project('pr','crew').by().by(__.in('works_on').count())",
-      cypher: "MATCH (pr:project {name: 'atlas'})<-[:works_on]-(p:person) RETURN pr, count(p) AS crew",
-      gql: "MATCH (pr:project)<-[:works_on]-(p:person) FILTER pr.name = 'atlas' RETURN pr, count(p) AS crew",
+      gremlin: "g.V()\n" +
+      "  .hasLabel('project')\n" +
+      "  .has('name', 'atlas')\n" +
+      "  .project('pr', 'crew')\n" +
+      "  .by()\n" +
+      "  .by(__.in('works_on').count())",
+      cypher: "MATCH (pr:project {name: 'atlas'})<-[:works_on]-(p:person)\n" +
+      "RETURN pr, count(p) AS crew",
+      gql: "MATCH (pr:project)<-[:works_on]-(p:person)\n" +
+      "FILTER pr.name = 'atlas'\n" +
+      "RETURN pr, count(p) AS crew",
     },
   ]
 }
