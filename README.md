@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://moonbitstack.github.io/moonpgq/"><img src="docs/assets/logo.svg" width="96" height="96" alt="moonpgq mark: three query ribbons looping through one graph"></a>
+  <a href="https://moonbitstack.github.io/moonpgq/"><img src="docs/assets/logo.svg" width="96" height="96" alt="moonpgq mark: forest seal with an open globe reticle"></a>
 </p>
 
 <p align="center">

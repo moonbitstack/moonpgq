@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="pgq-logo-title">
-  <title id="pgq-logo-title">moonpgq mark: three query ribbons looping through one graph</title>
+  <title id="pgq-logo-title">moonpgq mark: forest seal with an open globe reticle</title>
   <defs>
-    <linearGradient id="pgq-ribbon-a" x1="18" y1="80" x2="86" y2="14" gradientUnits="userSpaceOnUse">
+    <radialGradient id="pgq-disc" cx="0.34" cy="0.28" r="0.86">
+      <stop stop-color="#146145"/>
+      <stop offset="0.55" stop-color="#0C4B33"/>
+      <stop offset="1" stop-color="#062D1F"/>
+    </radialGradient>
+    <linearGradient id="pgq-rim" x1="14" y1="82" x2="84" y2="14" gradientUnits="userSpaceOnUse">
       <stop stop-color="#2E9B73"/>
-      <stop offset="0.52" stop-color="#44B78B"/>
+      <stop offset="0.55" stop-color="#8CE8BE"/>
       <stop offset="1" stop-color="#D8F8E9"/>
     </linearGradient>
-    <linearGradient id="pgq-ribbon-b" x1="24" y1="54" x2="82" y2="40" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#44B78B"/>
-      <stop offset="0.55" stop-color="#8CE8BE"/>
-      <stop offset="1" stop-color="#E7FFF3"/>
-    </linearGradient>
-    <linearGradient id="pgq-ribbon-c" x1="38" y1="68" x2="78" y2="36" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#B8F2D8"/>
-      <stop offset="0.6" stop-color="#44B78B"/>
-      <stop offset="1" stop-color="#2E9B73"/>
-    </linearGradient>
   </defs>
-  <path d="M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56" fill="none" stroke="url(#pgq-ribbon-a)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M22 56C27 39 43 27 63 27C75 27 82 35 82 46" fill="none" stroke="url(#pgq-ribbon-b)" stroke-width="6.5" stroke-linecap="round"/>
-  <path d="M44 66C52 57 62 48 74 40" fill="none" stroke="url(#pgq-ribbon-c)" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="24" cy="82" r="5.8" fill="#44B78B"/>
-  <circle cx="24" cy="82" r="2.1" fill="#0C4B33"/>
-  <circle cx="85" cy="43" r="5.8" fill="#E7FFF3"/>
-  <circle cx="85" cy="43" r="2.1" fill="#2E9B73"/>
-  <circle cx="63" cy="27" r="4.4" fill="#0C4B33" stroke="#8CE8BE" stroke-width="2"/>
-  <circle cx="44" cy="66" r="2.2" fill="#E7FFF3"/>
+  <circle cx="48" cy="48" r="39" fill="url(#pgq-disc)" stroke="url(#pgq-rim)" stroke-width="2.8"/>
+  <circle cx="48" cy="48" r="30.5" pathLength="360" stroke-dasharray="300 60" transform="rotate(160 48 48)" fill="none" stroke="#D8F8E9" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="48" cy="48" r="13.5" fill="none" stroke="#8CE8BE" stroke-width="2.8"/>
+  <g stroke="#9BF0CE" stroke-width="2.8" stroke-linecap="round">
+    <path d="M48 17.5V34.5"/>
+    <path d="M48 61.5V78.5"/>
+    <path d="M17.5 48H34.5"/>
+    <path d="M61.5 48H78.5"/>
+  </g>
+  <circle cx="48" cy="48" r="7" fill="#FFFDF6"/>
+  <circle cx="48" cy="30.7" r="3.6" fill="#FFFDF6"/>
+  <circle cx="30.7" cy="48" r="3.6" fill="#FFFDF6"/>
+  <circle cx="65.3" cy="48" r="3.6" fill="#FFFDF6"/>
+  <circle cx="48" cy="65.3" r="3.6" fill="#FFFDF6"/>
 </svg>

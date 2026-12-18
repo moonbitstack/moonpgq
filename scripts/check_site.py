@@ -83,11 +83,13 @@ def check_logo():
     if not path.exists():
         return ["assets/logo.svg is missing"]
     text = path.read_text(encoding="utf-8")
-    for needle in ('xmlns="http://www.w3.org/2000/svg"', "viewBox=", "C", "stroke-linecap"):
+    for needle in ('xmlns="http://www.w3.org/2000/svg"', "viewBox=", "radialGradient", "<circle", "stroke-linecap", "#FFFDF6"):
         if needle not in text:
             errors.append(f"logo.svg lacks {needle}")
     if "<rect" in text:
         errors.append("logo.svg uses a rectangular container")
+    if "#E65256" in text.upper():
+        errors.append("logo.svg still carries the red reference accent")
     return errors
 
 
@@ -128,6 +130,8 @@ def check_pages():
             href = favicon.group(1)
             if "data:image/svg+xml" not in href or "xmlns='http://www.w3.org/2000/svg'" not in href or '"' in href:
                 errors.append(f"{name}: favicon data URI lacks xmlns or single-quoted attributes")
+            if "%23fffdf6" not in href.lower():
+                errors.append(f"{name}: favicon does not carry the white seal hub")
         header = re.search(r'<header class="site-header".*?</header>', text, re.S)
         footer = re.search(r'<footer class="site-footer".*?</footer>', text, re.S)
         if not header or REPO not in header.group(0):
@@ -216,6 +220,18 @@ def check_assets():
     for needle in (".finish-trigger .finish-label", "white-space: nowrap", ".tok-kw", ".code-line .ind"):
         if needle not in css:
             errors.append(f"site.css lacks {needle!r}")
+    dark_markers = [
+        ("floating header", r'html\[data-theme="dark"\] \.site-header\s*\{'),
+        ("console workbench", r'grid-template-areas:\s*"top top"\s*"tabs body"'),
+        ("spectral dialect rows", r'html\[data-theme="dark"\] \.tongue\s*\{'),
+        ("guide chapter rail", r'html\[data-theme="dark"\] \.doc-side\s*\{'),
+        ("search pill", r'html\[data-theme="dark"\] \.api-filter\s*\{'),
+        ("centred cta", r'html\[data-theme="dark"\] \.cta-inner\s*\{'),
+        ("package cards", r'html\[data-theme="dark"\] \.package-index\s*\{'),
+    ]
+    for label, pattern in dark_markers:
+        if not re.search(pattern, css):
+            errors.append(f"site.css lacks the independent dark layout for: {label}")
     script = (DOCS / "assets" / "site.js").read_text(encoding="utf-8")
     for needle in ('pre[data-lang="mbt"]', "highlightMoonBitLine", "tok-"):
         if needle not in script:
