@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
   <script>
     (function () {
@@ -50,6 +50,7 @@
         <span class="chev" aria-hidden="true"></span>
       </button>
     </div>
+    <span class="read-progress" data-read-progress aria-hidden="true"></span>
     <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
       <h2>Paper finish</h2>
       <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
@@ -99,6 +100,10 @@
 
     <section class="wrap showcase-shell">
       <div class="showcase-workbench">
+        <div class="stage-meta reveal">
+          <span><strong>Plate 01</strong> · Live three-dialect bench</span>
+          <span>Compiled on deploy · zero server round-trips</span>
+        </div>
         <div class="workbench" data-workbench>
           <div class="wb-top">
             <span class="wb-stamp"><i class="wb-live-dot" aria-hidden="true"></i>Live engine · compiled from src/examples/browser</span>
@@ -150,6 +155,35 @@
         <noscript><p style="margin-top: 14px; color: var(--ink-soft);">Enable JavaScript to run the three-dialect bench against the compiled MoonBit engine.</p></noscript>
       </div>
 
+      <section class="pipeline reveal" aria-label="How a query runs in the workbench">
+        <div class="pipeline-head">
+          <span class="eyebrow">Inside the run</span>
+          <h2>Four movements, one answer.</h2>
+        </div>
+        <div class="pipeline-grid">
+          <article class="pipe-step">
+            <span class="pipe-no">01</span>
+            <h3>Parse</h3>
+            <p>Gremlin steps, openCypher clauses or ISO GQL lowered with <code>INSERT</code> and <code>FILTER</code>.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-no">02</span>
+            <h3>Plan</h3>
+            <p>The parsed form is read straight into the execution plan, step by step or clause by clause.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-no">03</span>
+            <h3>Execute</h3>
+            <p>The step machine runs against the in-memory Greenwood Studio store built from the MoonBit package.</p>
+          </article>
+          <article class="pipe-step">
+            <span class="pipe-no">04</span>
+            <h3>Compare</h3>
+            <p>Canonical rows compare element identities and typed scalars, so the three dialects can be checked side by side.</p>
+          </article>
+        </div>
+      </section>
+
       <div class="panel-notes reveal">
         <article class="panel-note">
           <span class="eyebrow">Result set</span>
@@ -177,6 +211,20 @@
           <div class="try-item">Try <code>g.V().hasLabel('person').values('name').order()</code> in Gremlin, or <code>MATCH (p:person) RETURN p.name AS name ORDER BY name</code> in openCypher. The graph dims unrelated elements as the result changes.</div>
           <div class="try-item">Switch the surface to <strong>Scheduled</strong> from the Finish control in the header and set an IANA timezone such as <code>Pacific/Auckland</code> to see the page follow daylight hours there.</div>
           <div class="try-item">Both the home page and this page call the same compiled bundle at <code>engine/moonpgq.js</code>; the bundle is built from <code>src/examples/browser</code> during the docs workflow.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap cta-inner">
+        <div class="cta-copy">
+          <span class="eyebrow">Bring your own store</span>
+          <h2>One trait between your data and three languages.</h2>
+          <p>Implement <code>@moonpgq.Graph</code> and every parser, executor and analytics projection runs unchanged.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="guide.html#custom-store">Read the store contract <span class="arrow" aria-hidden="true"></span></a>
+          <a class="btn btn-outline-light" href="api.html#moonpgq-top">Explore the API</a>
         </div>
       </div>
     </section>

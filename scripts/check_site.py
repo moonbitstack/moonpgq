@@ -205,6 +205,21 @@ def check_guide_outputs(text):
     return errors
 
 
+def check_assets():
+    errors = []
+    for name in ("hero-constellation.svg", "workbench.js", "site.js", "site.css", "logo.svg"):
+        if not (DOCS / "assets" / name).exists():
+            errors.append(f"assets/{name} is missing")
+    css = (DOCS / "assets" / "site.css").read_text(encoding="utf-8")
+    if 'url("hero-constellation.svg")' not in css:
+        errors.append("site.css does not use the hero constellation art")
+    for name in PAGES:
+        path = DOCS / name
+        if path.exists() and "data-read-progress" not in path.read_text(encoding="utf-8"):
+            errors.append(f"{name}: reading progress element is missing")
+    return errors
+
+
 def check_workbench():
     errors = []
     for name in ("index.html", "showcase.html"):
@@ -234,6 +249,7 @@ def main():
     errors = []
     errors += check_css()
     errors += check_logo()
+    errors += check_assets()
     errors += check_pages()
     generated = {name: (DOCS / name).read_text(encoding="utf-8") for name in PAGES if (DOCS / name).exists()}
     errors += check_numbers(generated)

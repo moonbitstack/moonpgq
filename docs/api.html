@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
   <script>
     (function () {
@@ -50,6 +50,7 @@
         <span class="chev" aria-hidden="true"></span>
       </button>
     </div>
+    <span class="read-progress" data-read-progress aria-hidden="true"></span>
     <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
       <h2>Paper finish</h2>
       <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
@@ -209,7 +210,7 @@
       </aside>
       <article class="api-body">
 <section class="api-package" id="moonpgq-top">
-<header class="package-head"><span class="eyebrow">Package 01 / 08</span><h2>moonpgq</h2><p class="route"><code>moonbitstack/moonpgq</code></p><p>Values, elements, the store contract, the traversal plan and the step engine. Everything the language front ends and stores share lives here.</p></header>
+<header class="package-head" data-index="01"><span class="eyebrow">Package 01 / 08</span><h2>moonpgq</h2><p class="route"><code>moonbitstack/moonpgq</code></p><p>Values, elements, the store contract, the traversal plan and the step engine. Everything the language front ends and stores share lives here.</p></header>
 <article class="api-entry api-type" id="moonpgq-by">
 <h3><span class="badge badge-struct">struct</span><span class="entry-name">By</span><a class="anchor-link" href="#moonpgq-by" aria-label="Link to By">#</a></h3>
 <p>How a step maps a value before it uses it: a property key, a traversal, a token or a map column. <code>by()</code> with no argument is the identity, which is what an absent <code>By</code> means.</p>
@@ -834,7 +835,7 @@
 </article>
 </section>
 <section class="api-package" id="gremlin-top">
-<header class="package-head"><span class="eyebrow">Package 02 / 08</span><h2>gremlin</h2><p class="route"><code>moonbitstack/moonpgq/gremlin</code></p><p>The text form of Gremlin: parse a traversal string into a plan, or run it against a graph.</p></header>
+<header class="package-head" data-index="02"><span class="eyebrow">Package 02 / 08</span><h2>gremlin</h2><p class="route"><code>moonbitstack/moonpgq/gremlin</code></p><p>The text form of Gremlin: parse a traversal string into a plan, or run it against a graph.</p></header>
 <article class="api-entry api-type" id="gremlin-arg">
 <h3><span class="badge badge-enum">enum</span><span class="entry-name">Arg</span><a class="anchor-link" href="#gremlin-arg" aria-label="Link to Arg">#</a></h3>
 <p>One argument of a step, already resolved to the shape the step wants.</p>
@@ -864,7 +865,7 @@
 </article>
 </section>
 <section class="api-package" id="cypher-top">
-<header class="package-head"><span class="eyebrow">Package 03 / 08</span><h2>cypher</h2><p class="route"><code>moonbitstack/moonpgq/cypher</code></p><p>openCypher parsing and execution: MATCH, OPTIONAL MATCH, WHERE, WITH, UNWIND, RETURN and the write clauses, plus pattern helpers.</p></header>
+<header class="package-head" data-index="03"><span class="eyebrow">Package 03 / 08</span><h2>cypher</h2><p class="route"><code>moonbitstack/moonpgq/cypher</code></p><p>openCypher parsing and execution: MATCH, OPTIONAL MATCH, WHERE, WITH, UNWIND, RETURN and the write clauses, plus pattern helpers.</p></header>
 <article class="api-entry api-type" id="cypher-clause">
 <h3><span class="badge badge-enum">enum</span><span class="entry-name">Clause</span><a class="anchor-link" href="#cypher-clause" aria-label="Link to Clause">#</a></h3>
 <p>One clause of an openCypher query, in written order.</p>
@@ -1006,7 +1007,7 @@
 </article>
 </section>
 <section class="api-package" id="gql-top">
-<header class="package-head"><span class="eyebrow">Package 04 / 08</span><h2>gql</h2><p class="route"><code>moonbitstack/moonpgq/gql</code></p><p>ISO/IEC 39075 GQL over the same engine: lower a GQL subset to openCypher or run it directly.</p></header>
+<header class="package-head" data-index="04"><span class="eyebrow">Package 04 / 08</span><h2>gql</h2><p class="route"><code>moonbitstack/moonpgq/gql</code></p><p>ISO/IEC 39075 GQL over the same engine: lower a GQL subset to openCypher or run it directly.</p></header>
 <h3 class="group-title">Functions</h3>
 <article class="api-entry api-fn" id="gql-lower-to-cypher">
 <h4><span class="badge badge-fn">fn</span><span class="entry-name">lower_to_cypher</span><a class="anchor-link" href="#gql-lower-to-cypher" aria-label="Link to lower_to_cypher">#</a></h4>
@@ -1020,7 +1021,7 @@
 </article>
 </section>
 <section class="api-package" id="memory-top">
-<header class="package-head"><span class="eyebrow">Package 05 / 08</span><h2>memory</h2><p class="route"><code>moonbitstack/moonpgq/memory</code></p><p>An in-memory property graph backed by a moongraph topology, with labels, properties, meta-properties and multi-valued keys.</p></header>
+<header class="package-head" data-index="05"><span class="eyebrow">Package 05 / 08</span><h2>memory</h2><p class="route"><code>moonbitstack/moonpgq/memory</code></p><p>An in-memory property graph backed by a moongraph topology, with labels, properties, meta-properties and multi-valued keys.</p></header>
 <article class="api-entry api-type" id="memory-edgerecord">
 <h3><span class="badge badge-struct">struct</span><span class="entry-name">EdgeRecord</span><a class="anchor-link" href="#memory-edgerecord" aria-label="Link to EdgeRecord">#</a></h3>
 <p>One edge as the store keeps it.</p>
@@ -1193,7 +1194,7 @@
 </article>
 </section>
 <section class="api-package" id="proj-top">
-<header class="package-head"><span class="eyebrow">Package 06 / 08</span><h2>proj</h2><p class="route"><code>moonbitstack/moonpgq/proj</code></p><p>Project any property graph into a moongraph topology to run PageRank, shortest paths and GraphSON export.</p></header>
+<header class="package-head" data-index="06"><span class="eyebrow">Package 06 / 08</span><h2>proj</h2><p class="route"><code>moonbitstack/moonpgq/proj</code></p><p>Project any property graph into a moongraph topology to run PageRank, shortest paths and GraphSON export.</p></header>
 <article class="api-entry api-type" id="proj-projection">
 <h3><span class="badge badge-struct">struct</span><span class="entry-name">Projection</span><a class="anchor-link" href="#proj-projection" aria-label="Link to Projection">#</a></h3>
 <p>A property graph projected into a <code>moongraph</code> topology with its vertex ids.</p>
@@ -1223,7 +1224,7 @@
 </article>
 </section>
 <section class="api-package" id="laws-top">
-<header class="package-head"><span class="eyebrow">Package 07 / 08</span><h2>laws</h2><p class="route"><code>moonbitstack/moonpgq/laws</code></p><p>Proof-carrying laws checked with moon prove over the graph invariants.</p></header>
+<header class="package-head" data-index="07"><span class="eyebrow">Package 07 / 08</span><h2>laws</h2><p class="route"><code>moonbitstack/moonpgq/laws</code></p><p>Proof-carrying laws checked with moon prove over the graph invariants.</p></header>
 <h3 class="group-title">Functions</h3>
 <article class="api-entry api-fn" id="laws-law-detach-delete-edges">
 <h4><span class="badge badge-fn">fn</span><span class="entry-name">law_detach_delete_edges</span><a class="anchor-link" href="#laws-law-detach-delete-edges" aria-label="Link to law_detach_delete_edges">#</a></h4>
@@ -1252,10 +1253,24 @@
 </article>
 </section>
 <section class="api-package" id="conformance-top">
-<header class="package-head"><span class="eyebrow">Package 08 / 08</span><h2>conformance</h2><p class="route"><code>moonbitstack/moonpgq/conformance</code></p><p>Replay suites for the vendored TinkerPop and openCypher feature files. The package carries tests only, so it publishes no items.</p></header>
+<header class="package-head" data-index="08"><span class="eyebrow">Package 08 / 08</span><h2>conformance</h2><p class="route"><code>moonbitstack/moonpgq/conformance</code></p><p>Replay suites for the vendored TinkerPop and openCypher feature files. The package carries tests only, so it publishes no items.</p></header>
 <p class="empty-package">No public items in this package.</p></section>
       </article>
     </div>
+
+    <section class="cta-band">
+      <div class="wrap cta-inner">
+        <div class="cta-copy">
+          <span class="eyebrow">Put it to work</span>
+          <h2>Read the guide, then run it.</h2>
+          <p>Every symbol here is exercised by compiled snippets in the field guide and the live three-dialect workbench.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="guide.html">Read the field guide <span class="arrow" aria-hidden="true"></span></a>
+          <a class="btn btn-outline-light" href="showcase.html">Open the workbench</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer" id="site-footer">

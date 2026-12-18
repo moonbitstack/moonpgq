@@ -333,7 +333,7 @@ def render():
 
         body_parts.append(f'<section class="api-package" id="{pkg_anchor}">')
         body_parts.append(
-            f'<header class="package-head"><span class="eyebrow">Package {package_count:02d} / {len(PACKAGES):02d}</span>'
+            f'<header class="package-head" data-index="{package_count:02d}"><span class="eyebrow">Package {package_count:02d} / {len(PACKAGES):02d}</span>'
             f'<h2>{package}</h2><p class="route"><code>{html.escape(route)}</code></p>'
             f"{prose(intro)}</header>"
         )

@@ -182,19 +182,42 @@
   setInterval(applyTheme, 30000);
   if (media.addEventListener) media.addEventListener("change", applyTheme);
 
-  /* Page scrollbar: the thumb appears once the page leaves the top. */
+  /* Page chrome: scrollbar reveal, reading progress and guide chapter spy. */
+  const tocLinks = Array.from(document.querySelectorAll(".side-list a[href^='#']"))
+    .map(function (link) {
+      return { link: link, section: document.getElementById(link.getAttribute("href").slice(1)) };
+    })
+    .filter(function (item) { return item.section; });
   let ticking = false;
-  function markTop() {
+  function updateScroll() {
     ticking = false;
-    root.classList.toggle("at-top", window.scrollY <= 2);
+    const y = window.scrollY;
+    root.classList.toggle("at-top", y <= 2);
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    root.style.setProperty("--read-progress", String(Math.min(1, Math.max(0, y / max))));
+    if (tocLinks.length) {
+      let current = tocLinks[0];
+      for (const item of tocLinks) {
+        if (item.section.getBoundingClientRect().top <= 150) current = item;
+      }
+      tocLinks.forEach(function (item) {
+        const active = item === current;
+        item.link.classList.toggle("is-current", active);
+        if (active) item.link.setAttribute("aria-current", "location");
+        else item.link.removeAttribute("aria-current");
+      });
+    }
   }
-  window.addEventListener("scroll", function () {
+  function requestScrollUpdate() {
     if (!ticking) {
       ticking = true;
-      window.requestAnimationFrame(markTop);
+      window.requestAnimationFrame(updateScroll);
     }
-  }, { passive: true });
-  markTop();
+  }
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  window.addEventListener("load", requestScrollUpdate);
+  updateScroll();
 
   /* Reading guards: non-interactive areas are not selectable, draggable or select-all-able. */
   document.addEventListener("dragstart", function (event) {

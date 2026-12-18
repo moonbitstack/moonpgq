@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 82C12 58 22 26 50 14C72 5 88 21 85 43C82 66 61 86 39 81C27 78 21 68 22 56' fill='none' stroke='%2344B78B' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='82' r='6' fill='%2344B78B'/%3E%3Ccircle cx='85' cy='43' r='6' fill='%238CE8BE'/%3E%3Ccircle cx='63' cy='27' r='4' fill='%230C4B33' stroke='%238CE8BE' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,650&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
   <script>
     (function () {
@@ -50,6 +50,7 @@
         <span class="chev" aria-hidden="true"></span>
       </button>
     </div>
+    <span class="read-progress" data-read-progress aria-hidden="true"></span>
     <div class="finish-panel" id="theme-panel" data-theme-panel hidden>
       <h2>Paper finish</h2>
       <p class="panel-lead">Follow your system, pin a surface, or let the page turn with daylight hours.</p>
@@ -87,12 +88,17 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy-wrap">
+          <div class="hero-edition">
+            <span class="edition-vol">Vol. 01</span>
+            <span class="edition-name">The Property-Graph Codex</span>
+            <span class="edition-year">MoonBit · 2026</span>
+          </div>
           <span class="eyebrow">Property-graph query engine · MoonBit</span>
           <h1><span class="line">One graph.</span><span class="line accent">Three tongues.</span></h1>
           <p class="hero-copy">Gremlin traversals, openCypher queries and ISO GQL over a single store contract. Parse into a plan, execute in memory, or plug in a store of your own — with no server and no database required.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#live-bench">Try the live bench <span class="arrow" aria-hidden="true"></span></a>
-            <a class="btn btn-ghost" href="guide.html">Read the field guide</a>
+            <a class="btn btn-outline-light" href="guide.html">Read the field guide</a>
           </div>
           <div class="hero-facts" aria-label="Project facts">
             <div class="hero-fact"><strong><!-- dialects -->3<!-- /dialects --></strong><span>query dialects</span></div>
@@ -100,6 +106,10 @@
             <div class="hero-fact"><strong><!-- items -->185<!-- /items --></strong><span>documented items</span></div>
             <div class="hero-fact"><strong><!-- targets -->4<!-- /targets --></strong><span>build targets</span></div>
           </div>
+          <p class="hero-footnote">
+            <span><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Enter</kbd> runs the query</span>
+            <span>Choose <strong>Finish</strong> for surface and daylight timezone</span>
+          </p>
         </div>
 
         <div id="live-bench">
@@ -168,18 +178,21 @@
         <div class="tongue-band reveal">
           <article class="tongue">
             <span class="tongue-no">01 / GREMLIN</span>
+            <span class="tongue-ghost" aria-hidden="true">01</span>
             <h3>Navigate in steps</h3>
             <p>A traversal is the plan. Move from vertex to edge to vertex, filter with predicates, bind labels, repeat walks and cap side effects.</p>
             <code>g.V().hasLabel('person').out('works_on').values('name')</code>
           </article>
           <article class="tongue">
             <span class="tongue-no">02 / OPENCYPHER</span>
+            <span class="tongue-ghost" aria-hidden="true">02</span>
             <h3>Declare a pattern</h3>
             <p>Match nodes and relationships, filter with WHERE, carry projections through WITH and unwind lists. Read clauses and writes share one parser.</p>
             <code>MATCH (p:person)-[:works_on]-&gt;(pr) RETURN pr.name, count(p)</code>
           </article>
           <article class="tongue">
             <span class="tongue-no">03 / ISO GQL</span>
+            <span class="tongue-ghost" aria-hidden="true">03</span>
             <h3>Speak the standard</h3>
             <p>The GQL subpackage accepts FILTER, INSERT and the familiar pattern syntax, lowering the standard clauses onto the same openCypher execution engine.</p>
             <code>MATCH (pr:project) FILTER pr.name = 'atlas' RETURN pr</code>
@@ -193,28 +206,32 @@
         <div class="section-head reveal">
           <div>
             <span class="eyebrow">What ships in the box</span>
-            <h2>A complete property-graph core.</h2>
+            <h2>A complete<br><span class="nowrap">property-graph</span> core.</h2>
           </div>
           <p>No drivers, no async runtime, no hidden state. Plain MoonBit values and functions that compile to all four targets.</p>
         </div>
         <div class="feature-ledger reveal">
           <article class="feature-item">
             <span class="feature-no">01</span>
+            <span class="feature-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 11l10-4M7 13l10 4"/></svg></span>
             <h3>One store contract</h3>
             <p><code>@moonpgq.Graph</code> is the only interface an engine needs: lookup, enumeration, adjacency, properties and the structural writes. Back it by memory, a file, or another process without touching the parsers.</p>
           </article>
           <article class="feature-item">
             <span class="feature-no">02</span>
+            <span class="feature-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 6-8 3 2"/><circle cx="3" cy="17" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg></span>
             <h3>Gremlin steps, not stubs</h3>
             <p>Text parsing, predicates, paths, labels, grouping, branching, <code>repeat</code>, <code>union</code>, <code>choose</code> and side effects run on a real step machine.</p>
           </article>
           <article class="feature-item">
             <span class="feature-no">03</span>
+            <span class="feature-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5v16h3M16 4h3v16h-3"/><rect x="9.5" y="9" width="5" height="6" rx=".5"/></svg></span>
             <h3>openCypher with writes</h3>
             <p>Read <code>MATCH</code>, <code>OPTIONAL MATCH</code>, <code>WHERE</code>, <code>WITH</code>, <code>UNWIND</code> and <code>RETURN</code>; write with <code>CREATE</code>, <code>MERGE</code>, <code>SET</code>, <code>DELETE</code> and <code>REMOVE</code>.</p>
           </article>
           <article class="feature-item">
             <span class="feature-no">04</span>
+            <span class="feature-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V9M9 19V5M15 19v-7M21 19H2"/><path d="M3 9l6-4 6 7 6-5"/></svg></span>
             <h3>Analytics projects straight in</h3>
             <p>Project any <code>&amp;Graph</code> into a <code>moongraph</code> topology for PageRank and shortest paths, then serialise the property graph as GraphSON.</p>
           </article>
@@ -288,14 +305,27 @@
           <p>Import only what a program needs. The core carries values, the store contract and the traversal engine; every language and store lives in its own package.</p>
         </div>
         <div class="package-index reveal">
-          <a class="package-row" href="api.html#moonpgq-top"><span class="pkg-no">01</span><span class="pkg-name">moonbitstack/moonpgq</span><span class="pkg-desc">Values, elements, the Graph contract, traversal plans and the step engine.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#gremlin-top"><span class="pkg-no">02</span><span class="pkg-name">moonbitstack/moonpgq/gremlin</span><span class="pkg-desc">Parse the text form of Gremlin, inspect its plan, or run it against a graph.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#cypher-top"><span class="pkg-no">03</span><span class="pkg-name">moonbitstack/moonpgq/cypher</span><span class="pkg-desc">openCypher parsing and execution: pattern matching, aggregation, writes and helpers.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#gql-top"><span class="pkg-no">04</span><span class="pkg-name">moonbitstack/moonpgq/gql</span><span class="pkg-desc">ISO/IEC 39075 GQL subset lowered onto the shared openCypher engine.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#memory-top"><span class="pkg-no">05</span><span class="pkg-name">moonbitstack/moonpgq/memory</span><span class="pkg-desc">In-memory property graph with labels, properties, meta-properties and cardinalities.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#proj-top"><span class="pkg-no">06</span><span class="pkg-name">moonbitstack/moonpgq/proj</span><span class="pkg-desc">Project any graph into moongraph for PageRank, shortest paths and GraphSON export.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#laws-top"><span class="pkg-no">07</span><span class="pkg-name">moonbitstack/moonpgq/laws</span><span class="pkg-desc">Proof-carrying graph invariants checked with moon prove.</span><span class="pkg-go">API →</span></a>
-          <a class="package-row" href="api.html#conformance-top"><span class="pkg-no">08</span><span class="pkg-name">moonbitstack/moonpgq/conformance</span><span class="pkg-desc">Replay suites for the vendored TinkerPop and openCypher feature files.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#moonpgq-top"><span class="pkg-no">01</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq</span><span class="pkg-kind">core</span></span><span class="pkg-desc">Values, elements, the Graph contract, traversal plans and the step engine.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#gremlin-top"><span class="pkg-no">02</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/gremlin</span><span class="pkg-kind">store</span></span><span class="pkg-desc">Parse the text form of Gremlin, inspect its plan, or run it against a graph.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#cypher-top"><span class="pkg-no">03</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/cypher</span><span class="pkg-kind">language</span></span><span class="pkg-desc">openCypher parsing and execution: pattern matching, aggregation, writes and helpers.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#gql-top"><span class="pkg-no">04</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/gql</span><span class="pkg-kind">language</span></span><span class="pkg-desc">ISO/IEC 39075 GQL subset lowered onto the shared openCypher engine.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#memory-top"><span class="pkg-no">05</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/memory</span><span class="pkg-kind">store</span></span><span class="pkg-desc">In-memory property graph with labels, properties, meta-properties and cardinalities.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#proj-top"><span class="pkg-no">06</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/proj</span><span class="pkg-kind">analytics</span></span><span class="pkg-desc">Project any graph into moongraph for PageRank, shortest paths and GraphSON export.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#laws-top"><span class="pkg-no">07</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/laws</span><span class="pkg-kind">proofs</span></span><span class="pkg-desc">Proof-carrying graph invariants checked with moon prove.</span><span class="pkg-go">API →</span></a>
+          <a class="package-row" href="api.html#conformance-top"><span class="pkg-no">08</span><span class="pkg-head"><span class="pkg-name">moonbitstack/moonpgq/conformance</span><span class="pkg-kind">suite</span></span><span class="pkg-desc">Replay suites for the vendored TinkerPop and openCypher feature files.</span><span class="pkg-go">API →</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap cta-inner">
+        <div class="cta-copy">
+          <span class="eyebrow">Start querying</span>
+          <h2>Give it a graph.<br><em>Ask in three voices.</em></h2>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="guide.html">Read the field guide <span class="arrow" aria-hidden="true"></span></a>
+          <a class="btn btn-outline-light" href="api.html">Browse the API</a>
         </div>
       </div>
     </section>
