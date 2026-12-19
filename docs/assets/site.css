@@ -989,6 +989,10 @@ html[data-theme="dark"] .btn-ghost:hover {
   animation: hero-drift 26s ease-in-out infinite alternate;
 }
 
+html[data-theme="dark"] .hero::before {
+  opacity: 0.36;
+}
+
 .hero::after {
   content: "";
   display: block;
@@ -2217,16 +2221,16 @@ html[data-theme="dark"] .inspector-name {
 }
 
 .workbench.is-compact .graph-svg {
-  max-height: 270px;
+  max-height: 210px;
 }
 
 .workbench.is-compact .wb-result {
-  min-height: 104px;
-  max-height: 186px;
+  min-height: 82px;
+  max-height: 140px;
 }
 
 .workbench.is-compact .wb-query textarea {
-  min-height: 66px;
+  min-height: 54px;
 }
 
 /* ---------- Home bands ---------- */
@@ -4918,9 +4922,9 @@ html[data-theme="dark"] .hero::before {
   top: -300px;
   width: min(1080px, 108vw);
   margin-left: -540px;
-  opacity: 0.78;
+  opacity: 0.32;
   animation: none;
-  filter: drop-shadow(0 0 30px rgba(97, 224, 179, 0.07));
+  filter: drop-shadow(0 0 30px rgba(97, 224, 179, 0.05));
 }
 
 html[data-theme="dark"] .hero-grid {
