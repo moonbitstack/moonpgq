@@ -33,7 +33,6 @@ fn apply_step(
     "withStrategies"
     | "withoutStrategies"
     | "with"
-    | "withSack"
     | "withBulk"
     | "withPath"
     | "withSideEffect"
@@ -139,6 +138,15 @@ fn build_step(
     "drop" => @pgq.Step::Drop
     "property" => parse_property(args)
     "as" => @pgq.Step::As(text_at(args, 0).unwrap_or(""))
+    "math" => @pgq.Step::Math(text_at(args, 0).unwrap_or("_"), [])
+    "sack" =>
+      match args.get(0) {
+        Some(Value(@pgq.Value::Text(op))) => @pgq.Step::Sack(Some(op))
+        Some(Pick(op)) => @pgq.Step::Sack(Some(op))
+        _ => @pgq.Step::Sack(None)
+      }
+    "withSack" =>
+      @pgq.Step::WithSack(value_at(args, 0).unwrap_or(@pgq.Value::Int(0L)))
     "identity" => @pgq.Step::Identity
     _ => raise @pgq.Refused::Unsupported(name, "this step")
   }

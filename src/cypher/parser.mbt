@@ -10,10 +10,19 @@
 /// which is what the conformance suite does before each read.
 pub fn parse(text : StringView) -> Query raise @pgq.Refused {
   let lexer = Lexer::of(text.to_owned())
+  { clauses: parse_clauses(lexer, false), }
+}
+
+///|
+fn parse_clauses(
+  lexer : Lexer,
+  stop_at_brace : Bool,
+) -> Array[Clause] raise @pgq.Refused {
   let clauses : Array[Clause] = []
   while true {
     match lexer.peek() {
       End => break
+      Symbol("}") if stop_at_brace => break
       _ => ()
     }
     if lexer.eat_symbol(";") {
@@ -57,24 +66,41 @@ pub fn parse(text : StringView) -> Query raise @pgq.Refused {
       clauses.push(Clause::Create(parse_pattern(lexer)))
       continue
     }
+    if lexer.eat_word("call") {
+      lexer.expect_symbol("{")
+      let inner = parse_clauses(lexer, true)
+      lexer.expect_symbol("}")
+      clauses.push(Clause::CallSub(inner))
+      continue
+    }
     if lexer.eat_word("merge") {
-      clauses.push(Clause::Merge(parse_pattern(lexer)))
+      let parts = parse_pattern(lexer)
+      let on_create : Array[(String, String, Expr)] = []
+      let on_match : Array[(String, String, Expr)] = []
+      while lexer.eat_word("on") {
+        if lexer.eat_word("create") {
+          lexer.expect_word("set")
+          for it in parse_set_items(lexer) {
+            on_create.push(it)
+          }
+        } else if lexer.eat_word("match") {
+          lexer.expect_word("set")
+          for it in parse_set_items(lexer) {
+            on_match.push(it)
+          }
+        } else {
+          raise lexer.fail("CREATE or MATCH after ON")
+        }
+      }
+      if on_create.is_empty() && on_match.is_empty() {
+        clauses.push(Clause::Merge(parts))
+      } else {
+        clauses.push(Clause::MergeExt(parts, on_create, on_match))
+      }
       continue
     }
     if lexer.eat_word("set") {
-      let items : Array[(String, String, Expr)] = []
-      while true {
-        let var_name = lexer.take_word("a variable")
-        lexer.expect_symbol(".")
-        let prop_key = lexer.take_word("a property name")
-        lexer.expect_symbol("=")
-        let val_expr = parse_expr(lexer)
-        items.push((var_name, prop_key, val_expr))
-        if !lexer.eat_symbol(",") {
-          break
-        }
-      }
-      clauses.push(Clause::Set(items))
+      clauses.push(Clause::Set(parse_set_items(lexer)))
       continue
     }
     if lexer.eat_word("detach") {
@@ -116,7 +142,26 @@ pub fn parse(text : StringView) -> Query raise @pgq.Refused {
     }
     raise lexer.fail("a clause")
   }
-  { clauses, }
+  clauses
+}
+
+///|
+fn parse_set_items(
+  lexer : Lexer,
+) -> Array[(String, String, Expr)] raise @pgq.Refused {
+  let items : Array[(String, String, Expr)] = []
+  while true {
+    let var_name = lexer.take_word("a variable")
+    lexer.expect_symbol(".")
+    let prop_key = lexer.take_word("a property name")
+    lexer.expect_symbol("=")
+    let val_expr = parse_expr(lexer)
+    items.push((var_name, prop_key, val_expr))
+    if !lexer.eat_symbol(",") {
+      break
+    }
+  }
+  items
 }
 
 ///|
@@ -538,6 +583,37 @@ fn parse_postfix(lexer : Lexer) -> Expr raise @pgq.Refused {
       value = Expr::Index(value, index)
       continue
     }
+    if lexer.eat_symbol("{") {
+      let entries : Array[(String, Expr?)] = []
+      if !lexer.eat_symbol("}") {
+        while true {
+          if lexer.eat_symbol(".") {
+            let prop = lexer.take_word("a property name")
+            entries.push((prop, None))
+          } else {
+            let key = match lexer.peek() {
+              Word(name) => {
+                lexer.advance()
+                name
+              }
+              Text(name) => {
+                lexer.advance()
+                name
+              }
+              _ => raise lexer.fail("a map projection key")
+            }
+            lexer.expect_symbol(":")
+            entries.push((key, Some(parse_expr(lexer))))
+          }
+          if !lexer.eat_symbol(",") {
+            break
+          }
+        }
+        lexer.expect_symbol("}")
+      }
+      value = Expr::MapProj(value, entries)
+      continue
+    }
     break
   }
   value
@@ -573,16 +649,41 @@ fn parse_primary(lexer : Lexer) -> Expr raise @pgq.Refused {
     }
     Symbol("[") => {
       lexer.advance()
-      let items : Array[Expr] = []
-      if !lexer.eat_symbol("]") {
-        while true {
-          items.push(parse_expr(lexer))
-          if !lexer.eat_symbol(",") {
-            break
-          }
-        }
-        lexer.expect_symbol("]")
+      if lexer.eat_symbol("]") {
+        return Expr::ListLiteral([])
       }
+      // Peek for list comprehension `[var IN expr ...]`
+      match lexer.peek() {
+        Word(vname) => {
+          let saved = lexer.at
+          lexer.advance()
+          if lexer.eat_word("in") {
+            let src = parse_expr(lexer)
+            let pred = if lexer.eat_word("where") {
+              Some(parse_expr(lexer))
+            } else {
+              None
+            }
+            let proj = if lexer.eat_symbol("|") {
+              Some(parse_expr(lexer))
+            } else {
+              None
+            }
+            lexer.expect_symbol("]")
+            return Expr::ListComp(vname, src, pred, proj)
+          }
+          lexer.at = saved
+        }
+        _ => ()
+      }
+      let items : Array[Expr] = []
+      while true {
+        items.push(parse_expr(lexer))
+        if !lexer.eat_symbol(",") {
+          break
+        }
+      }
+      lexer.expect_symbol("]")
       Expr::ListLiteral(items)
     }
     Symbol("{") => {

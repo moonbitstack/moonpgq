@@ -55,11 +55,12 @@ fn relabel(traverser : Traverser, name : String) -> Traverser {
 pub struct Ctx {
   graph : &Graph
   effects : Array[(String, Array[Value])]
+  mut sack : Value
 }
 
 ///|
 fn Ctx::new(graph : &Graph) -> Ctx {
-  { graph, effects: [], }
+  { graph, effects: [], sack: Value::Nil, }
 }
 
 ///|
@@ -243,6 +244,12 @@ fn apply_step(
     PropertyStep(key, value, cardinality) =>
       step_property(ctx, input, key, value, cardinality)
     As(name) => input.map(fn(traverser) { relabel(traverser, name) })
+    Math(expr, bys) => step_math(ctx, input, expr, bys)
+    Sack(op) => step_sack(ctx, input, op)
+    WithSack(init) => {
+      ctx.sack = init
+      input
+    }
     Identity => input
   }
 }

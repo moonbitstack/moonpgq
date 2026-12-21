@@ -19,16 +19,71 @@ pub fn run(
 }
 
 ///|
+/// Runs a query with an injected external vector/KNN index for `ext_knn(n, "idx", $q, k)`.
+pub fn[I : @pgq.ExternalIndex] run_with_index(
+  graph : &@pgq.Graph,
+  text : StringView,
+  index : I,
+  parameters~ : Array[(String, @pgq.Value)] = [],
+) -> Table raise @pgq.Refused {
+  let query = parse(text)
+  execute_with_index(graph, query, Some(index), parameters~)
+}
+
+///|
 /// Runs an already parsed query.
 pub fn execute(
   graph : &@pgq.Graph,
   query : Query,
   parameters~ : Array[(String, @pgq.Value)] = [],
 ) -> Table {
-  let session : Session = { graph, parameters, }
-  let mut rows : Array[Row] = [Row::new()]
+  execute_with_index(graph, query, None, parameters~)
+}
+
+///|
+fn execute_with_index(
+  graph : &@pgq.Graph,
+  query : Query,
+  ext_index : &@pgq.ExternalIndex?,
+  parameters~ : Array[(String, @pgq.Value)] = [],
+) -> Table {
+  let session : Session = { graph, parameters, ext_index, }
+  let (rows, table) = eval_clauses(session, [Row::new()], query.clauses)
+  let _ = rows
+  table
+}
+
+///|
+fn apply_set_items(
+  session : Session,
+  rows : Array[Row],
+  items : Array[(String, String, Expr)],
+) -> Unit {
+  for row in rows {
+    for item in items {
+      let (var_name, prop_key, val_expr) = item
+      let val = session.eval(row, val_expr)
+      for b in row.bindings {
+        if b.0 == var_name {
+          match @pgq.element_of(b.1) {
+            Some(elem) => session.graph.put_property(elem, prop_key, val)
+            None => ()
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+fn eval_clauses(
+  session : Session,
+  init_rows : Array[Row],
+  clauses : Array[Clause],
+) -> (Array[Row], Table) {
+  let mut rows : Array[Row] = init_rows
   let mut table : Table = { columns: [], rows: [], }
-  for clause in query.clauses {
+  for clause in clauses {
     match clause {
       Match(parts, optional, filter) =>
         rows = match_clause(session, rows, parts, optional, filter)
@@ -104,21 +159,40 @@ pub fn execute(
         }
         rows = next
       }
-      Set(items) =>
+      MergeExt(parts, on_create, on_match) => {
+        let next : Array[Row] = []
         for row in rows {
-          for item in items {
-            let (var_name, prop_key, val_expr) = item
-            let val = session.eval(row, val_expr)
-            for b in row.bindings {
-              if b.0 == var_name {
-                match @pgq.element_of(b.1) {
-                  Some(elem) => session.graph.put_property(elem, prop_key, val)
-                  None => ()
-                }
-              }
+          let matched = match_clause(session, [row], parts, false, None)
+          if matched.is_empty() {
+            let created = create_rows(session, [row], parts)
+            apply_set_items(session, created, on_create)
+            for c in created {
+              next.push(c)
+            }
+          } else {
+            apply_set_items(session, matched, on_match)
+            for m in matched {
+              next.push(m)
             }
           }
         }
+        rows = next
+      }
+      CallSub(inner) => {
+        let next : Array[Row] = []
+        for row in rows {
+          let (sub_rows, _) = eval_clauses(session, [row], inner)
+          for sr in sub_rows {
+            let mut merged = row
+            for b in sr.bindings {
+              merged = merged.put(b.0, b.1)
+            }
+            next.push(merged)
+          }
+        }
+        rows = next
+      }
+      Set(items) => apply_set_items(session, rows, items)
       Delete(exprs, detach) =>
         for row in rows {
           for expr in exprs {
@@ -164,7 +238,7 @@ pub fn execute(
         }
     }
   }
-  table
+  (rows, table)
 }
 
 ///|
@@ -172,7 +246,18 @@ fn is_aggregate(expr : Expr) -> Bool {
   match expr {
     Call(name, _, _) =>
       match name {
-        "count" | "sum" | "avg" | "min" | "max" | "collect" => true
+        "count"
+        | "sum"
+        | "avg"
+        | "min"
+        | "max"
+        | "collect"
+        | "percentileDisc"
+        | "percentiledisc"
+        | "percentileCont"
+        | "percentilecont"
+        | "stDev"
+        | "stdev" => true
         _ => false
       }
     _ => false
@@ -358,6 +443,62 @@ fn aggregate(session : Session, rows : Array[Row], expr : Expr) -> @pgq.Value {
           }
         "min" => extreme(counted, false)
         "max" => extreme(counted, true)
+        "stDev" | "stdev" => {
+          let nums = counted.filter_map(number_of)
+          if nums.length() < 2 {
+            @pgq.Value::Double(0.0)
+          } else {
+            let mut sum = 0.0
+            for x in nums {
+              sum = sum + x
+            }
+            let mean = sum / nums.length().to_double()
+            let mut sq = 0.0
+            for x in nums {
+              let d = x - mean
+              sq = sq + d * d
+            }
+            @pgq.Value::Double((sq / (nums.length() - 1).to_double()).sqrt())
+          }
+        }
+        "percentileDisc" | "percentiledisc" => {
+          let p = match args.get(1) {
+            Some(pe) => number_of(session.eval(Row::new(), pe)).unwrap_or(0.5)
+            None => 0.5
+          }
+          let nums = counted.filter_map(number_of)
+          if nums.is_empty() {
+            @pgq.Value::Nil
+          } else {
+            nums.sort()
+            let idx = (p * nums.length().to_double()).ceil().to_int() - 1
+            let clamped = if idx < 0 {
+              0
+            } else if idx >= nums.length() {
+              nums.length() - 1
+            } else {
+              idx
+            }
+            @pgq.Value::Double(nums[clamped])
+          }
+        }
+        "percentileCont" | "percentilecont" => {
+          let p = match args.get(1) {
+            Some(pe) => number_of(session.eval(Row::new(), pe)).unwrap_or(0.5)
+            None => 0.5
+          }
+          let nums = counted.filter_map(number_of)
+          if nums.is_empty() {
+            @pgq.Value::Nil
+          } else {
+            nums.sort()
+            let pos = p * (nums.length() - 1).to_double()
+            let lo = pos.floor().to_int()
+            let hi = pos.ceil().to_int()
+            let frac = pos - lo.to_double()
+            @pgq.Value::Double(nums[lo] + frac * (nums[hi] - nums[lo]))
+          }
+        }
         _ => @pgq.Value::Nil
       }
     }
@@ -494,6 +635,99 @@ fn match_clause(
   optional : Bool,
   filter : Expr?,
 ) -> Array[Row] {
+  // Fast path: external KNN predicate `WHERE ext_knn(n, "index", $q, k)`
+  match (filter, session.ext_index, parts) {
+    (
+      Some(
+        Call(
+          "ext_knn",
+          [Variable(vname), Literal(@pgq.Value::Text(idx_name)), q_expr, k_expr],
+          _,
+        ),
+      ),
+      Some(idx),
+      [part],
+    ) if !optional && part.rels.is_empty() => {
+      let out : Array[Row] = []
+      for row in rows {
+        let q_vec = match session.eval(row, q_expr) {
+          @pgq.Value::List(items) => items.filter_map(number_of)
+          _ => []
+        }
+        let k = match session.eval(row, k_expr) {
+          @pgq.Value::Int(n) => n.to_int()
+          _ => 10
+        }
+        for hit in idx.search(idx_name, q_vec, k) {
+          match session.graph.vertex(hit.0) {
+            Some(v) =>
+              if vertex_fits(session, row, v, part.nodes[0]) {
+                out.push(row.put(vname, @pgq.Value::Vertex(v)))
+              }
+            None => ()
+          }
+        }
+      }
+      return out
+    }
+    _ => ()
+  }
+  // Fast path: hash-join for two disconnected pattern parts with `WHERE a.k = b.k`
+  match (filter, parts) {
+    (
+      Some(Binary("=", Property(Variable(lv), lk), Property(Variable(rv), rk))),
+      [p1, p2],
+    ) if !optional => {
+      let out : Array[Row] = []
+      for row in rows {
+        let left_rows = match_part(session, row, p1)
+        let right_rows = match_part(session, row, p2)
+        if left_rows.is_empty() || right_rows.is_empty() {
+          continue
+        }
+        let has_lv = left_rows[0].has(lv)
+        let (build_var, build_key, probe_var, probe_key, build_rows, probe_rows) = if has_lv {
+          (lv, lk, rv, rk, left_rows, right_rows)
+        } else {
+          (rv, rk, lv, lk, right_rows, left_rows)
+        }
+        let table : Map[String, Array[Row]] = Map([])
+        for br in build_rows {
+          match br.get(build_var) {
+            Some(bv) => {
+              let k_str = read_property(bv, build_key).to_text()
+              match table.get(k_str) {
+                Some(bucket) => bucket.push(br)
+                None => table[k_str] = [br]
+              }
+            }
+            None => ()
+          }
+        }
+        for pr in probe_rows {
+          match pr.get(probe_var) {
+            Some(pv) => {
+              let k_str = read_property(pv, probe_key).to_text()
+              match table.get(k_str) {
+                Some(bucket) =>
+                  for br in bucket {
+                    let mut merged = br
+                    for b in pr.bindings {
+                      merged = merged.put(b.0, b.1)
+                    }
+                    out.push(merged)
+                  }
+                None => ()
+              }
+            }
+            None => ()
+          }
+        }
+      }
+      return out
+    }
+    _ => ()
+  }
   let out : Array[Row] = []
   for row in rows {
     let matched = match_parts(session, row, parts)

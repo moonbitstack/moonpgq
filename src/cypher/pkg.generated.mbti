@@ -18,6 +18,8 @@ pub fn resolve_pattern(&@moonpgq.Graph, StringView) -> @moonpgq.Value? raise @mo
 
 pub fn run(&@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
 
+pub fn[I : @moonpgq.ExternalIndex] run_with_index(&@moonpgq.Graph, StringView, I, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
+
 // Errors
 
 // Types and methods
@@ -29,6 +31,8 @@ pub(all) enum Clause {
   Return(Array[Item], Bool, Array[SortItem], Expr?, Expr?)
   Create(Array[PatternPart])
   Merge(Array[PatternPart])
+  MergeExt(Array[PatternPart], Array[(String, String, Expr)], Array[(String, String, Expr)])
+  CallSub(Array[Clause])
   Set(Array[(String, String, Expr)])
   Delete(Array[Expr], Bool)
   Remove(Array[(String, String)])
@@ -54,6 +58,8 @@ pub(all) enum Expr {
   IsNull(Expr, Bool)
   Call(String, Array[Expr], Bool)
   Case(Array[(Expr, Expr)], Expr?)
+  ListComp(String, Expr, Expr?, Expr?)
+  MapProj(Expr, Array[(String, Expr?)])
   Star
 }
 pub fn Expr::to_text(Self) -> String
@@ -103,6 +109,7 @@ pub fn Row::new() -> Self
 pub struct Session {
   graph : &@moonpgq.Graph
   parameters : Array[(String, @moonpgq.Value)]
+  ext_index : &@moonpgq.ExternalIndex?
 }
 
 pub(all) struct SortItem {

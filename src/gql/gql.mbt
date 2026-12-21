@@ -80,12 +80,111 @@ pub fn lower_to_cypher(gql : StringView) -> String {
 }
 
 ///|
-/// Runs an ISO GQL query against a graph by lowering it to openCypher.
+/// Runs an ISO GQL query against a graph, supporting native QPP/SHORTEST modes
+/// and falling back to openCypher lowering for standard clauses.
 pub fn run(
   graph : &@moonpgq.Graph,
   text : StringView,
   parameters~ : Array[(String, @moonpgq.Value)] = [],
 ) -> @cypher.Table raise @moonpgq.Refused {
+  let ast = parse(text)
+  if ast.qpp is Some(_) || ast.mode != PathMode::Walk {
+    return exec_shortest_qpp(graph, ast, ast.qpp)
+  }
   let cypher_text = lower_to_cypher(text)
   @cypher.run(graph, cypher_text, parameters~)
+}
+
+///|
+/// Runs an ISO GQL query with an injected external vector/KNN index.
+pub fn[I : @moonpgq.ExternalIndex] run_with_index(
+  graph : &@moonpgq.Graph,
+  text : StringView,
+  index : I,
+  parameters~ : Array[(String, @moonpgq.Value)] = [],
+) -> @cypher.Table raise @moonpgq.Refused {
+  let cypher_text = lower_to_cypher(text)
+  @cypher.run_with_index(graph, cypher_text, index, parameters~)
+}
+
+///|
+fn exec_shortest_qpp(
+  graph : &@moonpgq.Graph,
+  ast : GqlQuery,
+  qpp_opt : QuantifiedPath?,
+) -> @cypher.Table {
+  let (min_hops, max_hops, labels) = match qpp_opt {
+    Some(q) =>
+      (
+        q.min_reps,
+        q.max_reps,
+        match q.edge_label {
+          Some(l) => [l]
+          None => []
+        },
+      )
+    None => (1, 8, ([] : Array[String]))
+  }
+  let verts : Array[@moonpgq.Vertex] = []
+  graph.vertices().each(fn(v) { verts.push(v) })
+  let rows : Array[Array[@moonpgq.Value]] = []
+  // BFS over each start vertex to enumerate simple paths matching hop bounds & PathMode.
+  for start_v in verts {
+    let queue : Array[Array[@moonpgq.Vertex]] = [[start_v]]
+    let found_by_target : Map[String, Array[Array[@moonpgq.Vertex]]] = Map([])
+    let mut head = 0
+    while head < queue.length() {
+      let path = queue[head]
+      head += 1
+      let hops = path.length() - 1
+      let cur = path[path.length() - 1]
+      if hops >= min_hops && hops > 0 {
+        let tk = cur.id().to_text()
+        match found_by_target.get(tk) {
+          Some(lst) => lst.push(path)
+          None => found_by_target[tk] = [path]
+        }
+      }
+      if hops >= max_hops {
+        continue
+      }
+      graph
+      .out_edges(cur.id(), labels)
+      .each(fn(e) {
+        match e.in_vertex() {
+          Some(nxt) => {
+            let visited = path.any(fn(pv) { pv.id().equals(nxt.id()) })
+            if !visited {
+              let next_path = path.copy()
+              next_path.push(nxt)
+              queue.push(next_path)
+            }
+          }
+          None => ()
+        }
+      })
+    }
+    for _tk, plist in found_by_target {
+      plist.sort_by(fn(a, b) { a.length().compare(b.length()) })
+      let min_len = plist[0].length()
+      let chosen : Array[Array[@moonpgq.Vertex]] = match ast.mode {
+        PathMode::AnyShortest => [plist[0]]
+        PathMode::AllShortest => plist.filter(fn(p) { p.length() == min_len })
+        PathMode::ShortestK(k) => {
+          let cap = if k < plist.length() { k } else { plist.length() }
+          Array::makei(cap, fn(i) { plist[i] })
+        }
+        PathMode::Walk => plist
+      }
+      for p in chosen {
+        let objs = p.map(fn(v) { @moonpgq.Value::Vertex(v) })
+        rows.push([
+          @moonpgq.Value::Vertex(start_v),
+          @moonpgq.Value::Vertex(p[p.length() - 1]),
+          @moonpgq.Value::Path(@moonpgq.Path::new(objs)),
+        ])
+      }
+    }
+  }
+  { columns: ["src", "dst", "path"], rows, }
 }

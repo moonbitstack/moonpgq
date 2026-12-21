@@ -18,3 +18,27 @@ test "iso gql insert filter match set remove detach delete" {
   assert_eq(store.vertex_count(), 1)
   assert_eq(store.edge_count(), 0)
 }
+
+///|
+test "iso gql native ast, qpp, and any/all/k shortest modes" {
+  let store = @memory.Store::new()
+  let _ = @gql.run(
+    store, "INSERT (a:N {id: 1})-[:E]->(b:N {id: 2})-[:E]->(c:N {id: 3})",
+  )
+  let _ = @gql.run(
+    store, "MATCH (a:N {id: 1}), (c:N {id: 3}) CREATE (a)-[:E]->(c)",
+  )
+  let ast = @gql.parse("MATCH ANY SHORTEST ((a)-[:E]->(b)){1,3} RETURN a, b")
+  assert_true(ast.mode == @gql.PathMode::AnyShortest)
+  assert_true(ast.qpp is Some(_))
+  let t_any = @gql.run(
+    store, "MATCH ANY SHORTEST ((a)-[:E]->(b)){1,3} RETURN a, b",
+  )
+  assert_true(t_any.rows.length() >= 3)
+  let t_all = @gql.run(
+    store, "MATCH ALL SHORTEST ((a)-[:E]->(b)){1,3} RETURN a, b",
+  )
+  assert_true(t_all.rows.length() >= t_any.rows.length())
+  let t_k = @gql.run(store, "MATCH SHORTEST 2 ((a)-[:E]->(b)){1,3} RETURN a, b")
+  assert_true(t_k.rows.length() >= t_any.rows.length())
+}

@@ -26,6 +26,7 @@ pub fn Row::bindings(self : Row) -> Array[(String, @pgq.Value)] {
 pub struct Session {
   graph : &@pgq.Graph
   parameters : Array[(String, @pgq.Value)]
+  ext_index : &@pgq.ExternalIndex?
 }
 
 ///|
@@ -200,6 +201,40 @@ fn Session::eval(self : Session, row : Row, expr : Expr) -> @pgq.Value {
         Some(value) => self.eval(row, value)
         None => @pgq.Value::Nil
       }
+    }
+    ListComp(vname, src, pred, proj) => {
+      let out : Array[@pgq.Value] = []
+      match self.eval(row, src) {
+        @pgq.Value::List(items) =>
+          for item in items {
+            let sub = row.put(vname, item)
+            let keep = match pred {
+              Some(p) => is_true(self.eval(sub, p))
+              None => true
+            }
+            if keep {
+              let val = match proj {
+                Some(pe) => self.eval(sub, pe)
+                None => item
+              }
+              out.push(val)
+            }
+          }
+        _ => ()
+      }
+      @pgq.Value::List(out)
+    }
+    MapProj(target, entries) => {
+      let base = self.eval(row, target)
+      let out : Array[(@pgq.Value, @pgq.Value)] = []
+      for entry in entries {
+        let v = match entry.1 {
+          Some(ex) => self.eval(row, ex)
+          None => read_property(base, entry.0)
+        }
+        out.push((@pgq.Value::Text(entry.0), v))
+      }
+      @pgq.Value::Dict(out)
     }
     Star => @pgq.Value::Nil
   }

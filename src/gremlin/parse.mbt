@@ -82,7 +82,6 @@ fn is_source_modifier(name : String) -> Bool {
     | "withoutStrategies"
     | "with"
     | "without"
-    | "withSack"
     | "withBulk"
     | "withPath"
     | "withSideEffect" => true

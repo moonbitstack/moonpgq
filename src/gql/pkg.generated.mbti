@@ -9,11 +9,37 @@ import {
 // Values
 pub fn lower_to_cypher(StringView) -> String
 
+pub fn parse(StringView) -> GqlQuery
+
 pub fn run(&@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -> @cypher.Table raise @moonpgq.Refused
+
+pub fn[I : @moonpgq.ExternalIndex] run_with_index(&@moonpgq.Graph, StringView, I, parameters? : Array[(String, @moonpgq.Value)]) -> @cypher.Table raise @moonpgq.Refused
 
 // Errors
 
 // Types and methods
+pub(all) struct GqlQuery {
+  mode : PathMode
+  qpp : QuantifiedPath?
+  raw : String
+}
+
+#derive(Eq)
+pub(all) enum PathMode {
+  Walk
+  AnyShortest
+  AllShortest
+  ShortestK(Int32)
+}
+
+#derive(Eq)
+pub(all) struct QuantifiedPath {
+  src_var : String
+  dst_var : String
+  edge_label : String?
+  min_reps : Int32
+  max_reps : Int32
+}
 
 // Type aliases
 

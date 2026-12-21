@@ -524,6 +524,12 @@ pub(all) enum Step {
   PropertyStep(String, Value, Cardinality)
   /// `as`: bind the current traverser to a label.
   As(String)
+  /// `math`: evaluate an arithmetic expression over `_` and `by()` bindings.
+  Math(String, Array[By])
+  /// `sack`: read the current sack value or apply a binary operator (`sum`, `mult`, `min`, `max`, `assign`).
+  Sack(String?)
+  /// `withSack`: initialize the sack value for following steps.
+  WithSack(Value)
   /// `identity`: leave each traverser unchanged.
   Identity
 }
@@ -666,6 +672,10 @@ pub fn Step::to_text(self : Step) -> String {
     Drop => "drop()"
     PropertyStep(key, _, _) => "property(" + key + ")"
     As(name) => "as(" + name + ")"
+    Math(expr, _) => "math(" + expr + ")"
+    Sack(Some(op)) => "sack(" + op + ")"
+    Sack(None) => "sack()"
+    WithSack(v) => "withSack(" + v.to_text() + ")"
     Identity => "identity()"
   }
 }

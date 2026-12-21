@@ -28,6 +28,10 @@ pub(all) enum Expr {
   Call(String, Array[Expr], Bool)
   /// A `CASE` expression with optional alternatives.
   Case(Array[(Expr, Expr)], Expr?)
+  /// A list comprehension `[x IN list WHERE pred | expr]`.
+  ListComp(String, Expr, Expr?, Expr?)
+  /// A map projection `n { .name, alias: expr }`.
+  MapProj(Expr, Array[(String, Expr?)])
   /// The `*` argument used by `count(*)`.
   Star
 }
@@ -119,6 +123,14 @@ pub(all) enum Clause {
   Create(Array[PatternPart])
   /// A `MERGE` pattern.
   Merge(Array[PatternPart])
+  /// A `MERGE` pattern with optional `ON CREATE SET` / `ON MATCH SET` assignments.
+  MergeExt(
+    Array[PatternPart],
+    Array[(String, String, Expr)],
+    Array[(String, String, Expr)],
+  )
+  /// A `CALL { ... }` subquery.
+  CallSub(Array[Clause])
   /// A `SET` assignment list.
   Set(Array[(String, String, Expr)])
   /// A `DELETE` or `DETACH DELETE` list.
@@ -180,6 +192,8 @@ pub fn Expr::to_text(self : Expr) -> String {
       args.map(fn(arg) { arg.to_text() }).join(", ") +
       ")"
     Case(_, _) => "CASE"
+    ListComp(v, src, _, _) => "[" + v + " IN " + src.to_text() + "]"
+    MapProj(t, _) => t.to_text() + " { ... }"
     Star => "*"
   }
 }

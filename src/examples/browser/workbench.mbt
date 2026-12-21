@@ -401,6 +401,26 @@ fn clause_text(clause : @cypher.Clause) -> String {
       expr_opt_text(limit)
     Create(parts) => "CREATE " + parts_text(parts)
     Merge(parts) => "MERGE " + parts_text(parts)
+    MergeExt(parts, on_create, on_match) => {
+      let oc = if on_create.length() > 0 {
+        " ON CREATE SET " +
+        on_create
+        .map(fn(a) { a.0 + "." + a.1 + " = " + a.2.to_text() })
+        .join(", ")
+      } else {
+        ""
+      }
+      let om = if on_match.length() > 0 {
+        " ON MATCH SET " +
+        on_match
+        .map(fn(a) { a.0 + "." + a.1 + " = " + a.2.to_text() })
+        .join(", ")
+      } else {
+        ""
+      }
+      "MERGE " + parts_text(parts) + oc + om
+    }
+    CallSub(inner) => "CALL { " + inner.map(clause_text).join(" ") + " }"
     Set(assignments) =>
       "SET " +
       assignments

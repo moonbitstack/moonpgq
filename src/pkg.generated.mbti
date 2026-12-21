@@ -6,11 +6,15 @@ pub fn compare_text(String, String) -> Int32
 
 pub fn element_of(Value) -> Element?
 
+pub fn estimate_label_card(&Graph, String) -> Int32
+
 pub fn find_property(Array[(String, Array[Value])], String) -> Array[Value]?
 
 pub fn format_double(Double) -> String
 
 pub fn id_of(Value) -> Value?
+
+pub fn plan_label_scan(&Graph, String?, uses_external_index? : Bool) -> QueryPlan
 
 pub fn run(&Graph, Traversal) -> Outcome raise Refused
 
@@ -75,6 +79,7 @@ pub fn Comparator::of(By) -> Self
 pub struct Ctx {
   graph : &Graph
   effects : Array[(String, Array[Value])]
+  mut sack : Value
 }
 
 #derive(Eq)
@@ -195,6 +200,13 @@ pub fn Property::to_text(Self) -> String
 pub fn Property::value(Self) -> Value
 pub impl Show for Property
 
+#derive(Eq)
+pub(all) struct QueryPlan {
+  strategy : String
+  estimated_rows : Int32
+  uses_external_index : Bool
+}
+
 pub(all) struct Repeat {
   body : Traversal
   until : Traversal?
@@ -296,6 +308,9 @@ pub(all) enum Step {
   Drop
   PropertyStep(String, Value, Cardinality)
   As(String)
+  Math(String, Array[By])
+  Sack(String?)
+  WithSack(Value)
   Identity
 }
 pub fn Step::to_text(Self) -> String
@@ -382,6 +397,10 @@ pub(all) enum WhereKind {
 // Traits
 pub(open) trait Executor {
   fn execute(Self, &Graph, Traversal) -> Outcome raise Refused
+}
+
+pub(open) trait ExternalIndex {
+  fn search(Self, String, Array[Double], Int32) -> Array[(Value, Double)]
 }
 
 pub(open) trait Graph {

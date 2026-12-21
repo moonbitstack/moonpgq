@@ -7,6 +7,16 @@ import {
 }
 
 // Values
+pub fn from_graphson(StringView, &@moonpgq.Graph) -> Bool
+
+pub fn from_pg_json(StringView, &@moonpgq.Graph) -> Bool
+
+pub fn hetero_edges(&@moonpgq.Graph) -> Array[HeteroEdgeTable]
+
+pub fn load_tables(&@moonpgq.Graph, Array[(@moonpgq.Value, String, Array[(String, @moonpgq.Value)])], Array[(@moonpgq.Value, String, @moonpgq.Value, Array[(String, @moonpgq.Value)])]) -> Unit
+
+pub fn louvain(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], resolution? : Double, max_iter? : Int32) -> Array[(@moonpgq.Value, Int32)]
+
 pub fn pagerank(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], damping? : Double, iterations? : Int32) -> Array[(@moonpgq.Value, Double)]
 
 pub fn project(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Projection
@@ -15,9 +25,22 @@ pub fn shortest_path(&@moonpgq.Graph, @moonpgq.Value, @moonpgq.Value, vertex_lab
 
 pub fn to_graphson(&@moonpgq.Graph) -> String
 
+pub fn to_pg_json(&@moonpgq.Graph) -> String
+
+pub fn wcc(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Array[(@moonpgq.Value, Int32)]
+
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) struct HeteroEdgeTable {
+  src_label : String
+  edge_label : String
+  dst_label : String
+  src_idx : Array[Int32]
+  dst_idx : Array[Int32]
+}
+
 pub(all) struct Projection {
   graph : @moongraph.Graph[@moonpgq.Value, String]
   vertex_ids : Array[@moonpgq.Value]
