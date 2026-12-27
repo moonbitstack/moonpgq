@@ -2,7 +2,19 @@
 package "moonbitstack/moonpgq/laws"
 
 // Values
+pub fn law_acyclic_path_edge_bound(Int32, Int32) -> Bool
+
+pub fn law_budget_tick_monotone(Int64, Int64) -> Bool
+
+pub fn law_bulk_merge_conserves(Int64, Int64) -> Bool
+
+pub fn law_closed_edge_endpoints(Bool, Bool) -> Bool
+
 pub fn law_detach_delete_edges(Int32, Int32, Int32) -> Bool
+
+pub fn law_early_limit_monotone(Int64, Int64) -> Bool
+
+pub fn law_ego_quota_bounded(Int32, Int32, Int32, Int32) -> Bool
 
 pub fn law_graph_counts_nonneg(Int32, Int32) -> Bool
 
@@ -10,7 +22,11 @@ pub fn law_projection_nodes_bounded(Int32, Int32) -> Bool
 
 pub fn law_shortest_path_hops_nonneg(Int32) -> Bool
 
+pub fn law_simple_path_edge_bound(Int32, Int32) -> Bool
+
 pub fn law_single_cardinality_len(Int32) -> Bool
+
+pub fn law_tx_rollback_restores(Int32, Int32, Int32) -> Bool
 
 // Errors
 

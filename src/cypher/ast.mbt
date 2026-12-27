@@ -32,6 +32,12 @@ pub(all) enum Expr {
   ListComp(String, Expr, Expr?, Expr?)
   /// A map projection `n { .name, alias: expr }`.
   MapProj(Expr, Array[(String, Expr?)])
+  /// An `EXISTS { MATCH pattern [WHERE pred] }` subquery predicate.
+  ExistsSub(Array[PatternPart], Expr?)
+  /// A `COUNT { MATCH pattern [WHERE pred] }` subquery expression.
+  CountSub(Array[PatternPart], Expr?)
+  /// A `reduce(acc = init, x IN list | expr)` fold expression.
+  Reduce(String, Expr, String, Expr, Expr)
   /// The `*` argument used by `count(*)`.
   Star
 }
@@ -137,6 +143,10 @@ pub(all) enum Clause {
   Delete(Array[Expr], Bool)
   /// A `REMOVE` property list.
   Remove(Array[(String, String)])
+  /// A `FOREACH (x IN list | clauses)` update clause.
+  Foreach(String, Expr, Array[Clause])
+  /// A `UNION` / `UNION ALL` branch (`all = true` preserves duplicates).
+  Union(Array[Clause], Bool)
 }
 
 ///|
@@ -194,6 +204,9 @@ pub fn Expr::to_text(self : Expr) -> String {
     Case(_, _) => "CASE"
     ListComp(v, src, _, _) => "[" + v + " IN " + src.to_text() + "]"
     MapProj(t, _) => t.to_text() + " { ... }"
+    ExistsSub(_, _) => "EXISTS { ... }"
+    CountSub(_, _) => "COUNT { ... }"
+    Reduce(acc, _, x, _, _) => "reduce(" + acc + ", " + x + ")"
     Star => "*"
   }
 }

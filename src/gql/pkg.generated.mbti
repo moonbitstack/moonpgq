@@ -7,21 +7,92 @@ import {
 }
 
 // Values
+pub fn check_edge_write(GraphType, String, String, String, Array[(String, Array[@moonpgq.Value])]) -> Unit raise @moonpgq.Refused
+
+pub fn check_vertex_write(GraphType, String, Array[(String, Array[@moonpgq.Value])]) -> Unit raise @moonpgq.Refused
+
+pub fn exec_linear(&@moonpgq.Graph, Array[LinearClause], limits? : @moonpgq.Limits) -> @cypher.Table raise @moonpgq.Refused
+
 pub fn lower_to_cypher(StringView) -> String
 
-pub fn parse(StringView) -> GqlQuery
+pub fn parse(StringView) -> GqlAst
+
+pub fn parse_ast(StringView) -> GqlAst
 
 pub fn run(&@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -> @cypher.Table raise @moonpgq.Refused
 
-pub fn[I : @moonpgq.ExternalIndex] run_with_index(&@moonpgq.Graph, StringView, I, parameters? : Array[(String, @moonpgq.Value)]) -> @cypher.Table raise @moonpgq.Refused
+pub fn run_with_limits(&@moonpgq.Graph, StringView, @moonpgq.Limits, parameters? : Array[(String, @moonpgq.Value)]) -> @cypher.Table raise @moonpgq.Refused
+
+pub fn validate_graph(&@moonpgq.Graph, GraphType) -> Unit raise @moonpgq.Refused
 
 // Errors
 
 // Types and methods
-pub(all) struct GqlQuery {
+#derive(Eq)
+pub(all) struct EdgeTypeSpec {
+  label : String
+  src_label : String
+  dst_label : String
+  props : Array[PropSpec]
+}
+
+pub(all) struct GqlAst {
   mode : PathMode
-  qpp : QuantifiedPath?
-  raw : String
+  match_mode : MatchMode
+  qpp : Qpp?
+  statements : Array[LinearClause]
+  raw_tokens : Array[String]
+}
+pub fn GqlAst::new(PathMode, MatchMode, Qpp?, Array[LinearClause], Array[String]) -> Self
+pub fn GqlAst::token_count(Self) -> Int32
+
+pub(all) enum GqlExpr {
+  Lit(@moonpgq.Value)
+  Var(String)
+  Prop(GqlExpr, String)
+  Bin(String, GqlExpr, GqlExpr)
+  Not(GqlExpr)
+  IsNull(GqlExpr, Bool)
+  List(Array[GqlExpr])
+  Call(String, Array[GqlExpr])
+}
+
+pub(all) struct GqlItem {
+  expr : GqlExpr
+  alias_name : String
+}
+
+#derive(Eq)
+pub(all) struct GraphType {
+  name : String
+  closed : Bool
+  vertices : Array[VertexTypeSpec]
+  edges : Array[EdgeTypeSpec]
+}
+pub fn GraphType::add_edge(Self, String, String, String, props? : Array[PropSpec]) -> Unit
+pub fn GraphType::add_vertex(Self, String, Array[PropSpec]) -> Unit
+pub fn GraphType::new(String, closed? : Bool) -> Self
+
+pub(all) enum LinearClause {
+  MatchQpp(PathMode, MatchMode, Qpp, GqlExpr?)
+  Let(String, GqlExpr)
+  Filter(GqlExpr)
+  For(String, GqlExpr, String?)
+  Return(Array[GqlItem], Array[GqlExpr], Bool)
+  Yield(Array[String])
+  Next
+}
+
+pub struct LinearRow {
+  cols : Array[(String, @moonpgq.Value)]
+}
+
+#derive(Eq)
+pub(all) enum MatchMode {
+  RepeatableElements
+  DifferentEdges
+  Simple
+  Acyclic
 }
 
 #derive(Eq)
@@ -30,15 +101,40 @@ pub(all) enum PathMode {
   AnyShortest
   AllShortest
   ShortestK(Int32)
+  ShortestKGroups(Int32)
 }
 
 #derive(Eq)
-pub(all) struct QuantifiedPath {
+pub(all) struct PropSpec {
+  name : String
+  val_type : ValueType
+  not_null : Bool
+  unique : Bool
+}
+
+#derive(Eq)
+pub(all) struct Qpp {
   src_var : String
   dst_var : String
-  edge_label : String?
-  min_reps : Int32
-  max_reps : Int32
+  rel_var : String?
+  rel_label : String?
+  min_hops : Int32
+  max_hops : Int32
+}
+
+#derive(Eq)
+pub(all) enum ValueType {
+  Int
+  Float
+  Bool
+  String
+  Any
+}
+
+#derive(Eq)
+pub(all) struct VertexTypeSpec {
+  label : String
+  props : Array[PropSpec]
 }
 
 // Type aliases

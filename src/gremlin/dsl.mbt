@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Turns one written step into a plan step, or records a modulation that the
-/// step before it, or the `repeat()` after it, will take.
 fn apply_step(
   parser : Parser,
   build : Build,
@@ -22,7 +20,6 @@ fn apply_step(
     "repeat" => record_repeat(parser, build, args)
     "has" =>
       if args.length() == 3 {
-        // has(label, key, value) restricts both the label and one property.
         let label = text_at(args, 0).unwrap_or("")
         let rest : Array[Arg] = [args[1], args[2]]
         build.steps.push(@pgq.Step::HasLabel([label]))
@@ -153,7 +150,6 @@ fn build_step(
 }
 
 ///|
-/// The values of the arguments that are plain values.
 fn values_of(args : Array[Arg]) -> Array[@pgq.Value] {
   let out : Array[@pgq.Value] = []
   for arg in args {
@@ -166,7 +162,6 @@ fn values_of(args : Array[Arg]) -> Array[@pgq.Value] {
 }
 
 ///|
-/// The text of every string argument, which is what a step's labels are.
 fn labels(args : Array[Arg]) -> Array[String] {
   let out : Array[String] = []
   for arg in args {
@@ -195,7 +190,6 @@ fn value_at(args : Array[Arg], index : Int32) -> @pgq.Value? {
 }
 
 ///|
-/// The scope an argument list starts with, defaulting to the whole stream.
 fn scope_at(args : Array[Arg]) -> @pgq.Scope {
   match args.get(0) {
     Some(Scope(scope)) => scope
@@ -204,8 +198,6 @@ fn scope_at(args : Array[Arg]) -> @pgq.Scope {
 }
 
 ///|
-/// A count argument: the first one when there is no scope, the second when the
-/// step wrote `limit(local, 2)`.
 fn number_at(args : Array[Arg], index : Int32) -> Int64 {
   let offset = match args.get(0) {
     Some(Scope(_)) => 1
@@ -284,7 +276,6 @@ fn predicate_at(args : Array[Arg]) -> @pgq.Predicate {
 }
 
 ///|
-/// `has(key)` tests that the key exists; `has(key, predicate)` tests its values.
 fn parse_has(args : Array[Arg]) -> @pgq.Has {
   let key = text_at(args, 0).unwrap_or("")
   let predicate = match args.get(1) {
@@ -384,237 +375,4 @@ fn traversal_at(args : Array[Arg], index : Int32) -> @pgq.Traversal? {
     Some(Trav(traversal)) => Some(traversal)
     _ => None
   }
-}
-
-///|
-/// `by()` modulates the step before it.
-fn attach_by(
-  parser : Parser,
-  build : Build,
-  args : Array[Arg],
-) -> Unit raise @pgq.Refused {
-  let by = match args.get(0) {
-    None => @pgq.By::identity()
-    Some(Value(@pgq.Value::Text(key))) => @pgq.By::of_key(key)
-    Some(Trav(traversal)) => @pgq.By::of_traversal(traversal)
-    Some(Column(column)) => @pgq.By::of_column(column)
-    Some(Token(token)) => @pgq.By::of_token(token)
-    Some(Order(_)) => @pgq.By::identity()
-    Some(_) =>
-      raise @pgq.Refused::Unsupported("by", "a key, a traversal or a column")
-  }
-  let order = match args.get(1) {
-    Some(Order(order)) => order
-    Some(_) => raise @pgq.Refused::Unsupported("by", "an order")
-    None =>
-      match args.get(0) {
-        Some(Order(order)) => order
-        _ => @pgq.Order::Asc
-      }
-  }
-  let last = match build.steps.get(build.steps.length() - 1) {
-    Some(step) => step
-    None => raise parser.fail("a step for by() to modulate")
-  }
-  build.steps[build.steps.length() - 1] = with_by(last, by, order)
-}
-
-///|
-fn with_by(
-  step : @pgq.Step,
-  by : @pgq.By,
-  order : @pgq.Order,
-) -> @pgq.Step raise @pgq.Refused {
-  match step {
-    @pgq.Step::ValueMap(keys, bys, tokens) =>
-      @pgq.Step::ValueMap(keys, bys + [by], tokens)
-    @pgq.Step::ElementMap(keys, bys) => @pgq.Step::ElementMap(keys, bys + [by])
-    @pgq.Step::PropertyMap(keys, bys) =>
-      @pgq.Step::PropertyMap(keys, bys + [by])
-    @pgq.Step::Properties(keys, bys) => @pgq.Step::Properties(keys, bys + [by])
-    @pgq.Step::Dedup(labels, bys, scope) =>
-      @pgq.Step::Dedup(labels, bys + [by], scope)
-    @pgq.Step::Order(scope, comparators) =>
-      @pgq.Step::Order(scope, comparators + [{ by, order, }])
-    @pgq.Step::PathStep(bys, from, to) =>
-      @pgq.Step::PathStep(bys + [by], from, to)
-    @pgq.Step::Select(keys, bys, pop) =>
-      @pgq.Step::Select(keys, bys + [by], pop)
-    @pgq.Step::Group(key, comparators) =>
-      @pgq.Step::Group(key, comparators + [{ by, order, }])
-    @pgq.Step::GroupCount(key, _) => @pgq.Step::GroupCount(key, Some(by))
-    @pgq.Step::Sum(scope, bys) => @pgq.Step::Sum(scope, bys + [by])
-    @pgq.Step::Mean(scope, bys) => @pgq.Step::Mean(scope, bys + [by])
-    @pgq.Step::Max(scope, bys) => @pgq.Step::Max(scope, bys + [by])
-    @pgq.Step::Min(scope, bys) => @pgq.Step::Min(scope, bys + [by])
-    @pgq.Step::Project(keys, bys) => @pgq.Step::Project(keys, bys + [by])
-    @pgq.Step::Aggregate(key, scope, _) =>
-      @pgq.Step::Aggregate(key, scope, Some(by))
-    @pgq.Step::Store(key, scope, _) => @pgq.Step::Store(key, scope, Some(by))
-    _ => raise @pgq.Refused::Unsupported("by", "this step")
-  }
-}
-
-///|
-/// `from()` and `to()` narrow a `path()` and choose the ends of an `addE()`.
-fn attach_end(
-  parser : Parser,
-  build : Build,
-  args : Array[Arg],
-  is_from : Bool,
-) -> Unit raise @pgq.Refused {
-  let mark = match args.get(0) {
-    Some(Value(@pgq.Value::Text(name))) => @pgq.By::of_key(name)
-    Some(Trav(traversal)) => @pgq.By::of_traversal(traversal)
-    _ => raise @pgq.Refused::Unsupported("from/to", "a label or a traversal")
-  }
-  let last = match build.steps.get(build.steps.length() - 1) {
-    Some(step) => step
-    None => raise parser.fail("a step for from() or to()")
-  }
-  let updated = match last {
-    @pgq.Step::PathStep(bys, from, to) =>
-      if is_from {
-        @pgq.Step::PathStep(bys, Some(mark), to)
-      } else {
-        @pgq.Step::PathStep(bys, from, Some(mark))
-      }
-    @pgq.Step::AddEdge(label, properties, from, to) =>
-      if is_from {
-        @pgq.Step::AddEdge(label, properties, Some(mark), to)
-      } else {
-        @pgq.Step::AddEdge(label, properties, from, Some(mark))
-      }
-    _ => raise @pgq.Refused::Unsupported("from/to", last.to_text())
-  }
-  build.steps[build.steps.length() - 1] = updated
-}
-
-///|
-/// `option()` adds a branch to the `choose()` before it.
-fn attach_option(
-  parser : Parser,
-  build : Build,
-  args : Array[Arg],
-) -> Unit raise @pgq.Refused {
-  let key = match args.get(0) {
-    Some(Value(value)) => @pgq.OptionKey::Value(value)
-    Some(Pred(predicate)) => @pgq.OptionKey::Predicate(predicate)
-    Some(Pick(name)) =>
-      if name == "none" {
-        @pgq.OptionKey::Default
-      } else {
-        raise @pgq.Refused::Unsupported("option", "Pick." + name)
-      }
-    _ => raise @pgq.Refused::Unsupported("option", "a value")
-  }
-  let branch = match args.get(1) {
-    Some(Trav(traversal)) => traversal
-    _ => raise @pgq.Refused::Unsupported("option", "a traversal")
-  }
-  let last = match build.steps.get(build.steps.length() - 1) {
-    Some(step) => step
-    None => raise parser.fail("a choose() for option()")
-  }
-  match last {
-    @pgq.ChooseStep(choose) =>
-      build.steps[build.steps.length() - 1] = @pgq.ChooseStep({
-        predicate: choose.predicate,
-        choice: choose.choice,
-        on: choose.on,
-        then: choose.then,
-        otherwise: choose.otherwise,
-        options: choose.options + [(key, branch)],
-      })
-    _ => raise @pgq.Refused::Unsupported("option", last.to_text())
-  }
-}
-
-///|
-fn record_until(build : Build, until : @pgq.Traversal) -> Unit {
-  match build.steps.get(build.steps.length() - 1) {
-    Some(@pgq.Step::RepeatStep(repeat)) =>
-      build.steps[build.steps.length() - 1] = @pgq.Step::RepeatStep({
-        body: repeat.body,
-        until: Some(until),
-        until_first: false,
-        emit: repeat.emit,
-        emit_first: repeat.emit_first,
-        times: repeat.times,
-      })
-    _ => {
-      build.until = Some(until)
-      build.until_first = true
-    }
-  }
-}
-
-///|
-fn record_emit(build : Build, args : Array[Arg]) -> Unit {
-  let emit = match args.get(0) {
-    Some(Trav(traversal)) => traversal
-    _ => @pgq.Traversal::new()
-  }
-  match build.steps.get(build.steps.length() - 1) {
-    Some(@pgq.Step::RepeatStep(repeat)) =>
-      build.steps[build.steps.length() - 1] = @pgq.Step::RepeatStep({
-        body: repeat.body,
-        until: repeat.until,
-        until_first: repeat.until_first,
-        emit: Some(emit),
-        emit_first: false,
-        times: repeat.times,
-      })
-    _ => {
-      build.emit = Some(emit)
-      build.emit_first = true
-    }
-  }
-}
-
-///|
-fn record_times(build : Build, args : Array[Arg]) -> Unit raise @pgq.Refused {
-  let times = match args.get(0) {
-    Some(Value(@pgq.Value::Int(count))) => count
-    Some(Value(@pgq.Value::Double(count))) => count.to_int64()
-    _ => raise @pgq.Refused::Unsupported("times", "a number")
-  }
-  match build.steps.get(build.steps.length() - 1) {
-    Some(@pgq.Step::RepeatStep(repeat)) =>
-      build.steps[build.steps.length() - 1] = @pgq.Step::RepeatStep({
-        body: repeat.body,
-        until: repeat.until,
-        until_first: repeat.until_first,
-        emit: repeat.emit,
-        emit_first: repeat.emit_first,
-        times: Some(times),
-      })
-    _ => build.times = Some(times)
-  }
-}
-
-///|
-/// `repeat()` takes whatever `until()`, `emit()` and `times()` were written
-/// before it, which is the `until(...).repeat(...)` order.
-fn record_repeat(
-  parser : Parser,
-  build : Build,
-  args : Array[Arg],
-) -> Unit raise @pgq.Refused {
-  let body = first_traversal(parser, args, "repeat")
-  build.steps.push(
-    @pgq.Step::RepeatStep({
-      body,
-      until: build.until,
-      until_first: build.until_first,
-      emit: build.emit,
-      emit_first: build.emit_first,
-      times: build.times,
-    }),
-  )
-  build.until = None
-  build.until_first = false
-  build.emit = None
-  build.emit_first = false
-  build.times = None
 }

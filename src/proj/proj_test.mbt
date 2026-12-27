@@ -117,3 +117,52 @@ test "moongraph projection pagerank, shortest_path and graphson" {
   )
   assert_eq(bulk.vertex_count(), 1)
 }
+
+///|
+test "proj csr leiden betweenness k_core weighted sp and ego" {
+  let store = @memory.Store::new()
+  let v1 = store.add(@moonpgq.Value::Int(1L), "Node", [
+    ("x", @moonpgq.Value::Double(1.0)),
+  ])
+  let v2 = store.add(@moonpgq.Value::Int(2L), "Node", [
+    ("x", @moonpgq.Value::Double(2.0)),
+  ])
+  let v3 = store.add(@moonpgq.Value::Int(3L), "Node", [
+    ("x", @moonpgq.Value::Double(3.0)),
+  ])
+  let v4 = store.add(@moonpgq.Value::Int(4L), "Node", [
+    ("x", @moonpgq.Value::Double(4.0)),
+  ])
+  let _ = store.connect(@moonpgq.Value::Int(10L), "E", v1.id(), v2.id(), [
+    ("w", @moonpgq.Value::Double(1.0)),
+  ])
+  let _ = store.connect(@moonpgq.Value::Int(11L), "E", v2.id(), v3.id(), [
+    ("w", @moonpgq.Value::Double(1.0)),
+  ])
+  let _ = store.connect(@moonpgq.Value::Int(12L), "E", v1.id(), v3.id(), [
+    ("w", @moonpgq.Value::Double(10.0)),
+  ])
+  let _ = store.connect(@moonpgq.Value::Int(13L), "E", v3.id(), v4.id(), [
+    ("w", @moonpgq.Value::Double(1.0)),
+  ])
+  let sp = @proj.shortest_path(store, v1.id(), v3.id(), weight_prop="w")
+  assert_true(sp is Some([_, _, _]))
+  let ld = @proj.leiden(store)
+  assert_eq(ld.length(), 4)
+  let bt = @proj.betweenness(store)
+  assert_eq(bt.length(), 4)
+  let kc = @proj.k_core(store, 1)
+  assert_eq(kc.length(), 3)
+  let ego = @proj.extract_ego_subgraph(
+    store,
+    [v1.id()],
+    max_hops=1,
+    max_nodes=2,
+    max_edges=2,
+  )
+  assert_true(ego.vertices.length() <= 2)
+  assert_true(ego.triples.length() <= 2)
+  let feats = @proj.hetero_features(store, ["x"])
+  assert_eq(feats.length(), 1)
+  assert_eq(feats[0].rows.length(), 4)
+}

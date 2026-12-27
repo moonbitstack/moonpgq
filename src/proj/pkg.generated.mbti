@@ -7,11 +7,21 @@ import {
 }
 
 // Values
+pub fn betweenness(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Array[(@moonpgq.Value, Double)]
+
+pub fn extract_ego_subgraph(&@moonpgq.Graph, Array[@moonpgq.Value], max_hops? : Int32, max_nodes? : Int32, max_edges? : Int32) -> EgoSubgraph
+
 pub fn from_graphson(StringView, &@moonpgq.Graph) -> Bool
 
 pub fn from_pg_json(StringView, &@moonpgq.Graph) -> Bool
 
 pub fn hetero_edges(&@moonpgq.Graph) -> Array[HeteroEdgeTable]
+
+pub fn hetero_features(&@moonpgq.Graph, Array[String]) -> Array[HeteroFeatures]
+
+pub fn k_core(&@moonpgq.Graph, Int32, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Array[@moonpgq.Value]
+
+pub fn leiden(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], resolution? : Double, rounds? : Int32) -> Array[(@moonpgq.Value, Int32)]
 
 pub fn load_tables(&@moonpgq.Graph, Array[(@moonpgq.Value, String, Array[(String, @moonpgq.Value)])], Array[(@moonpgq.Value, String, @moonpgq.Value, Array[(String, @moonpgq.Value)])]) -> Unit
 
@@ -19,9 +29,9 @@ pub fn louvain(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : A
 
 pub fn pagerank(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], damping? : Double, iterations? : Int32) -> Array[(@moonpgq.Value, Double)]
 
-pub fn project(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Projection
+pub fn project(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array[String], weight_prop? : String) -> Projection
 
-pub fn shortest_path(&@moonpgq.Graph, @moonpgq.Value, @moonpgq.Value, vertex_labels? : Array[String], edge_labels? : Array[String]) -> Array[@moonpgq.Value]?
+pub fn shortest_path(&@moonpgq.Graph, @moonpgq.Value, @moonpgq.Value, vertex_labels? : Array[String], edge_labels? : Array[String], weight_prop? : String) -> Array[@moonpgq.Value]?
 
 pub fn to_graphson(&@moonpgq.Graph) -> String
 
@@ -32,6 +42,12 @@ pub fn wcc(&@moonpgq.Graph, vertex_labels? : Array[String], edge_labels? : Array
 // Errors
 
 // Types and methods
+pub(all) struct EgoSubgraph {
+  vertices : Array[@moonpgq.Value]
+  triples : Array[(@moonpgq.Value, String, @moonpgq.Value)]
+  scores : Array[(@moonpgq.Value, Double)]
+}
+
 #derive(Eq)
 pub(all) struct HeteroEdgeTable {
   src_label : String
@@ -41,8 +57,15 @@ pub(all) struct HeteroEdgeTable {
   dst_idx : Array[Int32]
 }
 
+#derive(Eq)
+pub(all) struct HeteroFeatures {
+  label : String
+  feature_names : Array[String]
+  rows : Array[Array[Double]]
+}
+
 pub(all) struct Projection {
-  graph : @moongraph.Graph[@moonpgq.Value, String]
+  csr : @moongraph.Csr[@moonpgq.Value, Double]
   vertex_ids : Array[@moonpgq.Value]
   id_to_node : Map[String, Int32]
 }

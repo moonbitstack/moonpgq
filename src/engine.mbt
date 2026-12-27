@@ -2,96 +2,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// One value on its way through the traversal, with the labels it collected and
-/// the walk it took.
-pub(all) struct Traverser {
-  /// The current value of the traverser.
-  value : Value
-  /// The values the traverser has visited.
-  path : Array[Value]
-  /// Name, position in the path, value: `select()` reads the value, `path()`
-  /// with `from()` and `to()` reads the position.
-  labels : Array[(String, Int32, Value)]
-  /// The loop count of an enclosing repeat.
-  loops : Int32
-}
-
-///|
-/// The current value of the traverser.
-pub fn Traverser::value(self : Traverser) -> Value {
-  self.value
-}
-
-///|
-fn start_traverser(value : Value) -> Traverser {
-  { value, path: [value], labels: [], loops: 0, }
-}
-
-///|
-/// A step that produced a new value extends the walk.
-fn advance(traverser : Traverser, value : Value) -> Traverser {
-  {
-    value,
-    path: traverser.path + [value],
-    labels: traverser.labels,
-    loops: traverser.loops,
-  }
-}
-
-///|
-fn relabel(traverser : Traverser, name : String) -> Traverser {
-  let at = traverser.path.length() - 1
-  {
-    value: traverser.value,
-    path: traverser.path,
-    labels: traverser.labels + [(name, at, traverser.value)],
-    loops: traverser.loops,
-  }
-}
-
-///|
-/// The state one query runs in: the graph, the side effects steps have written,
-/// and the scratch a repeat needs.
-pub struct Ctx {
-  graph : &Graph
-  effects : Array[(String, Array[Value])]
-  mut sack : Value
-}
-
-///|
-fn Ctx::new(graph : &Graph) -> Ctx {
-  { graph, effects: [], sack: Value::Nil, }
-}
-
-///|
-fn Ctx::push_effect(self : Ctx, key : String, value : Value) -> Unit {
-  match array_find(self.effects, fn(entry) { entry.0 == key }) {
-    Some(entry) => entry.1.push(value)
-    None => self.effects.push((key, [value]))
-  }
-}
-
-///|
-fn Ctx::effect(self : Ctx, key : String) -> Array[Value] {
-  array_find(self.effects, fn(entry) { entry.0 == key })
-  .map(fn(entry) { entry.1 })
-  .unwrap_or([])
-}
-
-///|
-/// What a query returns: the results and the side effects that were not capped.
-pub(all) struct Outcome {
-  /// The result values of the traversal.
-  values : Array[Value]
-  /// Side effects that were not capped, in name order.
-  side_effects : Array[(String, Value)]
-}
-
-///|
-/// Runs a plan against a graph.
+/// Runs a plan against a graph using default limits and optimizer settings.
 pub fn run(graph : &Graph, traversal : Traversal) -> Outcome raise Refused {
-  let ctx = Ctx::new(graph)
-  let results = run_steps(ctx, [], traversal, 0)
+  run_with_config(graph, traversal, PgqConfig::default())
+}
+
+///|
+/// Runs a plan against a graph with explicit `Limits`.
+pub fn run_with_limits(
+  graph : &Graph,
+  traversal : Traversal,
+  limits : Limits,
+) -> Outcome raise Refused {
+  let cfg = PgqConfig::resolve(limits~)
+  run_with_config(graph, traversal, cfg)
+}
+
+///|
+/// Runs a plan against a graph with explicit `PgqConfig`.
+pub fn run_with_config(
+  graph : &Graph,
+  traversal : Traversal,
+  config : PgqConfig,
+) -> Outcome raise Refused {
+  let plan = if config.optimize { optimize(traversal) } else { traversal }
+  let ctx = Ctx::new(graph, limits=config.limits)
+  let raw = run_steps(ctx, [], plan, 0)
+  let results = expand_bulk(raw)
   let effects : Array[(String, Value)] = []
   for entry in ctx.effects {
     for value in entry.1 {
@@ -120,8 +57,7 @@ pub(open) trait Executor {
 }
 
 ///|
-/// The executor this module ships: the step machine in `engine.mbt` and the
-/// files beside it.
+/// The executor this module ships.
 pub(all) struct Standard {}
 
 ///|
@@ -130,7 +66,6 @@ pub impl Executor for Standard with fn execute(_self, graph, traversal) {
 }
 
 ///|
-/// Feeds the traversers through the remaining steps.
 fn run_steps(
   ctx : Ctx,
   input : Array[Traverser],
@@ -140,20 +75,24 @@ fn run_steps(
   let mut current = input
   let mut index = at
   while index < traversal.steps.length() {
+    ctx.budget.tick()
     current = apply_step(ctx, current, traversal.steps[index])
+    ctx.budget.check_traversers(current.length().to_int64())
     index = index + 1
   }
   current
 }
 
 ///|
-/// Runs a nested traversal on one traverser, keeping its labels and its walk.
 fn run_on(
   ctx : Ctx,
   inner : Traversal,
   traverser : Traverser,
 ) -> Array[Traverser] raise Refused {
-  run_steps(ctx, [traverser], inner, 0)
+  ctx.budget.enter_subquery()
+  let res = run_steps(ctx, [traverser], inner, 0)
+  ctx.budget.leave_subquery()
+  res
 }
 
 ///|
@@ -196,24 +135,28 @@ fn apply_step(
     ElementLabel => step_element_label(ctx, input)
     ElementId => step_element_id(ctx, input)
     Count(scope) => step_count(ctx, input, scope)
-    Sum(scope, bys) => step_sum(ctx, input, scope, bys)
-    Mean(scope, bys) => step_mean(ctx, input, scope, bys)
+    Sum(scope, bys) => step_sum(ctx, expand_bulk(input), scope, bys)
+    Mean(scope, bys) => step_mean(ctx, expand_bulk(input), scope, bys)
     Max(scope, bys) => step_extreme(ctx, input, scope, bys, true)
     Min(scope, bys) => step_extreme(ctx, input, scope, bys, false)
-    Fold(scope) => step_fold(input, scope)
+    Fold(scope) => step_fold(expand_bulk(input), scope)
     Unfold => step_unfold(ctx, input)
-    Limit(limit, scope) => step_range(ctx, input, 0L, limit, scope)
-    Skip(offset, scope) => step_range(ctx, input, offset, -1L, scope)
-    Range(low, high, scope) => step_range(ctx, input, low, high, scope)
-    Tail(limit, scope) => step_tail(ctx, input, limit, scope)
+    Limit(limit, scope) => step_range(ctx, expand_bulk(input), 0L, limit, scope)
+    Skip(offset, scope) =>
+      step_range(ctx, expand_bulk(input), offset, -1L, scope)
+    Range(low, high, scope) =>
+      step_range(ctx, expand_bulk(input), low, high, scope)
+    Tail(limit, scope) => step_tail(ctx, expand_bulk(input), limit, scope)
     Dedup(labels, bys, scope) => step_dedup(ctx, input, labels, bys, scope)
-    Order(scope, comparators) => step_order(ctx, input, scope, comparators)
-    Group(key, comparators) => step_group(ctx, input, key, comparators)
-    GroupCount(key, by) => step_group_count(ctx, input, key, by)
+    Order(scope, comparators) =>
+      step_order(ctx, expand_bulk(input), scope, comparators)
+    Group(key, comparators) =>
+      step_group(ctx, expand_bulk(input), key, comparators)
+    GroupCount(key, by) => step_group_count(ctx, expand_bulk(input), key, by)
     Cap(keys) => step_cap(ctx, keys)
-    PathStep(bys, from, to) => step_path(ctx, input, bys, from, to)
-    SimplePath => filter_simple_path(input, true)
-    CyclicPath => filter_simple_path(input, false)
+    PathStep(bys, from, to) => step_path(ctx, expand_bulk(input), bys, from, to)
+    SimplePath => filter_simple_path(expand_bulk(input), true)
+    CyclicPath => filter_simple_path(expand_bulk(input), false)
     Select(keys, bys, pop) => step_select(ctx, input, keys, bys, pop)
     WhereStep(kind) => filter_where(ctx, input, kind)
     FilterStep(inner) => filter_by_traversal(ctx, input, inner)
@@ -231,18 +174,20 @@ fn apply_step(
     Union(inners) => step_union(ctx, input, inners)
     ChooseStep(choose) => step_choose(ctx, input, choose)
     Inject(values) => step_inject(values, input)
-    Aggregate(key, scope, by) => step_collect(ctx, input, key, scope, by)
-    Store(key, scope, by) => step_collect(ctx, input, key, scope, by)
-    SideEffect(inner) => step_side_effect(ctx, input, inner)
+    Aggregate(key, scope, by) =>
+      step_collect(ctx, expand_bulk(input), key, scope, by)
+    Store(key, scope, by) =>
+      step_collect(ctx, expand_bulk(input), key, scope, by)
+    SideEffect(inner) => step_side_effect(ctx, expand_bulk(input), inner)
     Project(keys, bys) => step_project(ctx, input, keys, bys)
-    Sample(amount, scope) => step_sample(ctx, input, amount, scope)
+    Sample(amount, scope) => step_sample(ctx, expand_bulk(input), amount, scope)
     Loops =>
       input.map(fn(traverser) {
         advance(traverser, Value::Int(traverser.loops.to_int64()))
       })
-    Drop => step_drop(ctx, input)
+    Drop => step_drop(ctx, expand_bulk(input))
     PropertyStep(key, value, cardinality) =>
-      step_property(ctx, input, key, value, cardinality)
+      step_property(ctx, expand_bulk(input), key, value, cardinality)
     As(name) => input.map(fn(traverser) { relabel(traverser, name) })
     Math(expr, bys) => step_math(ctx, input, expr, bys)
     Sack(op) => step_sack(ctx, input, op)
@@ -255,15 +200,12 @@ fn apply_step(
 }
 
 ///|
-/// Which way an adjacency step walks.
+/// Public enum `Direction`.
 #derive(Eq)
 pub(all) enum Direction {
-  /// Follows outgoing edges.
-  Out
-  /// Follows incoming edges.
-  In
-  /// Follows edges in either direction.
-  Both
+  Out // Member `Out` of `Direction`.
+  In // Member `In` of `Direction`.
+  Both // Member `Both` of `Direction`.
 }
 
 ///|
@@ -313,6 +255,7 @@ fn step_adjacent(
 ) -> Array[Traverser] raise Refused {
   let out : Array[Traverser] = []
   for traverser in input {
+    ctx.budget.tick()
     let vertex = require_vertex("out()/in()/both()", traverser.value)
     let edges : Array[Edge] = []
     if direction == Direction::Out || direction == Direction::Both {
@@ -347,6 +290,7 @@ fn step_incident(
 ) -> Array[Traverser] raise Refused {
   let out : Array[Traverser] = []
   for traverser in input {
+    ctx.budget.tick()
     let vertex = require_vertex("outE()/inE()/bothE()", traverser.value)
     if direction == Direction::Out || direction == Direction::Both {
       ctx.graph
@@ -418,308 +362,4 @@ fn step_other_vertex(
     }
   }
   out
-}
-
-///|
-fn step_add_vertex(
-  ctx : Ctx,
-  input : Array[Traverser],
-  label : String,
-  properties : Array[(String, Value)],
-) -> Array[Traverser] {
-  let created = ctx.graph.add_vertex(label, None)
-  for property in properties {
-    ctx.graph.put_property(Element::Vertex(created), property.0, property.1)
-  }
-  let value = Value::Vertex(created)
-  if input.is_empty() {
-    [start_traverser(value)]
-  } else {
-    input.map(fn(traverser) { advance(traverser, value) })
-  }
-}
-
-///|
-fn step_add_edge(
-  ctx : Ctx,
-  input : Array[Traverser],
-  label : String,
-  properties : Array[(String, Value)],
-  from : By?,
-  to : By?,
-) -> Array[Traverser] raise Refused {
-  let out : Array[Traverser] = []
-  for traverser in input {
-    let current = match traverser.value {
-      Vertex(vertex) => vertex
-      _ =>
-        match
-          traverser.path
-          .rev_iter()
-          .find_first(fn(value) {
-            match value {
-              Vertex(_) => true
-              _ => false
-            }
-          }) {
-          Some(Vertex(vertex)) => vertex
-          _ =>
-            raise Refused::Mismatch(
-              "addE()",
-              traverser.value.to_text(),
-              "a vertex",
-            )
-        }
-    }
-    let from_vertex = resolve_endpoint(ctx, from, traverser, current)
-    let to_vertex = resolve_endpoint(ctx, to, traverser, current)
-    let edge = ctx.graph.add_edge(from_vertex.id(), label, to_vertex.id(), None)
-    for property in properties {
-      ctx.graph.put_property(Element::Edge(edge), property.0, property.1)
-    }
-    out.push(advance(traverser, Value::Edge(edge)))
-  }
-  out
-}
-
-///|
-fn resolve_endpoint(
-  ctx : Ctx,
-  endpoint : By?,
-  traverser : Traverser,
-  fallback : Vertex,
-) -> Vertex raise Refused {
-  match endpoint {
-    None => fallback
-    Some(by) =>
-      match by.key {
-        Some(name) =>
-          match lookup_label(traverser, name, Pop::Last) {
-            Some(Vertex(vertex)) => vertex
-            _ => raise Refused::Mismatch("addE()", name, "a labelled vertex")
-          }
-        None =>
-          match by.traversal {
-            Some(traversal) =>
-              match run_on(ctx, traversal, traverser) {
-                [first, ..] =>
-                  match first.value {
-                    Vertex(vertex) => vertex
-                    _ =>
-                      raise Refused::Mismatch(
-                        "addE()",
-                        first.value.to_text(),
-                        "a vertex",
-                      )
-                  }
-                _ =>
-                  raise Refused::Mismatch("addE()", "no vertex", "one vertex")
-              }
-            None => fallback
-          }
-      }
-  }
-}
-
-///|
-fn step_property(
-  ctx : Ctx,
-  input : Array[Traverser],
-  key : String,
-  value : Value,
-  cardinality : Cardinality,
-) -> Array[Traverser] raise Refused {
-  for traverser in input {
-    let element = require_element("property()", traverser.value)
-    match cardinality {
-      Single => ctx.graph.put_property(element, key, value)
-      List | Set => ctx.graph.append_property(element, key, value)
-    }
-  }
-  input
-}
-
-///|
-fn step_drop(ctx : Ctx, input : Array[Traverser]) -> Array[Traverser] {
-  for traverser in input {
-    match traverser.value {
-      Vertex(vertex) => ctx.graph.drop_vertex(vertex.id())
-      Edge(edge) => ctx.graph.drop_edge(edge.id())
-      _ => ()
-    }
-  }
-  []
-}
-
-///|
-fn step_inject(
-  values : Array[Value],
-  input : Array[Traverser],
-) -> Array[Traverser] {
-  let out : Array[Traverser] = values.map(start_traverser)
-  out.append(input)
-  out
-}
-
-///|
-fn step_side_effect(
-  ctx : Ctx,
-  input : Array[Traverser],
-  inner : Traversal,
-) -> Array[Traverser] raise Refused {
-  for traverser in input {
-    run_on(ctx, inner, traverser) |> ignore
-  }
-  input
-}
-
-///|
-fn step_cap(ctx : Ctx, keys : Array[String]) -> Array[Traverser] {
-  if keys.length() == 1 {
-    let collected = ctx.effect(keys[0])
-    // A step that grouped into a name kept a map; everything else kept the
-    // values themselves, which cap hands on as one list.
-    let single = match collected {
-      [only] =>
-        match only {
-          Dict(_) => Some(only)
-          _ => None
-        }
-      _ => None
-    }
-    let value = match single {
-      Some(value) => value
-      None => Value::List(collected)
-    }
-    return [start_traverser(value)]
-  }
-  let entries : Array[(Value, Value)] = keys.map(fn(key) {
-    (Value::Text(key), Value::List(ctx.effect(key)))
-  })
-  [start_traverser(Value::Dict(entries))]
-}
-
-///|
-/// Reads a value through a `by()`: a property key, a token, or a nested
-/// traversal whose first result is used.
-fn read_by(ctx : Ctx, by : By, value : Value) -> Value raise Refused {
-  match by.key {
-    Some(key) =>
-      match value.element() {
-        Some(element) => element.property(key).unwrap_or(Value::Nil)
-        None => Value::Nil
-      }
-    None =>
-      match by.token {
-        Some(token) => read_token(token, value)
-        None =>
-          match by.column {
-            Some(column) =>
-              match value {
-                Dict(entries) =>
-                  if column == Column::Keys {
-                    Value::List(entries.map(fn(entry) { entry.0 }))
-                  } else {
-                    Value::List(entries.map(fn(entry) { entry.1 }))
-                  }
-                _ => value
-              }
-            None =>
-              match by.traversal {
-                Some(traversal) =>
-                  match run_steps(ctx, [start_traverser(value)], traversal, 0) {
-                    [first, ..] => first.value
-                    _ => Value::Nil
-                  }
-                None => value
-              }
-          }
-      }
-  }
-}
-
-///|
-fn read_token(token : Token, value : Value) -> Value {
-  match token {
-    Token::Id =>
-      match value {
-        Vertex(vertex) => vertex.id()
-        Edge(edge) => edge.id()
-        _ => Value::Nil
-      }
-    Token::Label =>
-      match value {
-        Vertex(vertex) => Value::Text(vertex.label())
-        Edge(edge) => Value::Text(edge.label())
-        _ => Value::Nil
-      }
-    Token::Key =>
-      match value {
-        Property(property) => Value::Text(property.key())
-        _ => Value::Nil
-      }
-    Token::Value =>
-      match value {
-        Property(property) => property.value()
-        _ => Value::Nil
-      }
-  }
-}
-
-///|
-/// Applies the `by()` in position `index` of a barrier step, cycling when the
-/// step has fewer mappings than values.
-fn read_by_at(
-  ctx : Ctx,
-  bys : Array[By],
-  index : Int32,
-  value : Value,
-) -> Value raise Refused {
-  if bys.is_empty() {
-    value
-  } else {
-    read_by(ctx, bys[index % bys.length()], value)
-  }
-}
-
-///|
-fn require_element(step : String, value : Value) -> Element raise Refused {
-  match value.element() {
-    Some(element) => element
-    None =>
-      raise Refused::Mismatch(step, value.to_text(), "a vertex or an edge")
-  }
-}
-
-///|
-fn require_vertex(step : String, value : Value) -> Vertex raise Refused {
-  match value {
-    Vertex(vertex) => vertex
-    _ => raise Refused::Mismatch(step, value.to_text(), "a vertex")
-  }
-}
-
-///|
-fn require_edge(step : String, value : Value) -> Edge raise Refused {
-  match value {
-    Edge(edge) => edge
-    _ => raise Refused::Mismatch(step, value.to_text(), "an edge")
-  }
-}
-
-///|
-/// The value bound to a label by `as()`, honouring how many of them to take.
-fn lookup_label(traverser : Traverser, name : String, pop : Pop) -> Value? {
-  let matches = traverser.labels.filter(fn(entry) { entry.0 == name })
-  match pop {
-    Pop::First => matches.get(0).map(fn(entry) { entry.2 })
-    Pop::Last | Pop::Mixed =>
-      matches.get(matches.length() - 1).map(fn(entry) { entry.2 })
-    Pop::All =>
-      if matches.is_empty() {
-        None
-      } else {
-        Some(Value::List(matches.map(fn(entry) { entry.2 })))
-      }
-  }
 }

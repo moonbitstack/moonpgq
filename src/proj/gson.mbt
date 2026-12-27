@@ -1,6 +1,5 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
-// Self-contained JSON codecs for GraphSON 3.0, property-graph JSON, and tabular loading.
 
 ///|
 fn json_escape(s : String) -> String {
@@ -48,102 +47,6 @@ fn props_to_json(props : Array[(String, Array[@moonpgq.Value])]) -> String {
     parts.push(json_escape(p.0) + ":" + vals)
   }
   "{" + parts.join(",") + "}"
-}
-
-///|
-fn props_to_flat_json(props : Array[(String, Array[@moonpgq.Value])]) -> String {
-  let parts : Array[String] = []
-  for p in props {
-    let v = if p.1.length() == 1 {
-      value_to_json(p.1[0])
-    } else {
-      "[" + p.1.map(value_to_json).join(",") + "]"
-    }
-    parts.push(json_escape(p.0) + ":" + v)
-  }
-  "{" + parts.join(",") + "}"
-}
-
-///|
-/// Serialise any `&@moonpgq.Graph` to GraphSON 3.0 JSON.
-pub fn to_graphson(g : &@moonpgq.Graph) -> String {
-  let vs : Array[String] = []
-  g
-  .vertices()
-  .each(fn(v) {
-    let props = props_to_json(g.vertex_properties(v.id()))
-    vs.push(
-      "{\"id\":" +
-      value_to_json(v.id()) +
-      ",\"label\":" +
-      json_escape(v.label()) +
-      ",\"properties\":" +
-      props +
-      "}",
-    )
-  })
-  let es : Array[String] = []
-  g
-  .edges()
-  .each(fn(e) {
-    let props = props_to_json(g.edge_properties(e.id()))
-    es.push(
-      "{\"id\":" +
-      value_to_json(e.id()) +
-      ",\"label\":" +
-      json_escape(e.label()) +
-      ",\"outV\":" +
-      value_to_json(e.out_id()) +
-      ",\"inV\":" +
-      value_to_json(e.in_id()) +
-      ",\"properties\":" +
-      props +
-      "}",
-    )
-  })
-  "{\"@type\":\"tinker:graph\",\"@value\":{\"vertices\":[" +
-  vs.join(",") +
-  "],\"edges\":[" +
-  es.join(",") +
-  "]}}"
-}
-
-///|
-/// Serialise any `&@moonpgq.Graph` to compact property-graph JSON.
-pub fn to_pg_json(g : &@moonpgq.Graph) -> String {
-  let vs : Array[String] = []
-  g
-  .vertices()
-  .each(fn(v) {
-    vs.push(
-      "{\"id\":" +
-      value_to_json(v.id()) +
-      ",\"labels\":[" +
-      json_escape(v.label()) +
-      "],\"properties\":" +
-      props_to_flat_json(g.vertex_properties(v.id())) +
-      "}",
-    )
-  })
-  let es : Array[String] = []
-  g
-  .edges()
-  .each(fn(e) {
-    es.push(
-      "{\"id\":" +
-      value_to_json(e.id()) +
-      ",\"from\":" +
-      value_to_json(e.out_id()) +
-      ",\"to\":" +
-      value_to_json(e.in_id()) +
-      ",\"labels\":[" +
-      json_escape(e.label()) +
-      "],\"properties\":" +
-      props_to_flat_json(g.edge_properties(e.id())) +
-      "}",
-    )
-  })
-  "{\"nodes\":[" + vs.join(",") + "],\"edges\":[" + es.join(",") + "]}"
 }
 
 ///|
@@ -229,29 +132,6 @@ fn parse_json(src : String) -> JVal? {
         div *= 10.0
         int_v += (src[pos.val].to_int() - '0'.to_int()).to_double() / div
         pos.val += 1
-      }
-    }
-    if pos.val < n && (src[pos.val] == 'e' || src[pos.val] == 'E') {
-      is_float = true
-      pos.val += 1
-      let mut eneg = false
-      if pos.val < n && (src[pos.val] == '+' || src[pos.val] == '-') {
-        eneg = src[pos.val] == '-'
-        pos.val += 1
-      }
-      let mut ev = 0
-      while pos.val < n && src[pos.val] >= '0' && src[pos.val] <= '9' {
-        ev = ev * 10 + (src[pos.val].to_int() - '0'.to_int())
-        pos.val += 1
-      }
-      let mut scale = 1.0
-      for _k = 0; _k < ev; _k = _k + 1 {
-        scale *= 10.0
-      }
-      if eneg {
-        int_v /= scale
-      } else {
-        int_v *= scale
       }
     }
     Some(JNum(if neg { -int_v } else { int_v }, is_float))
@@ -378,6 +258,48 @@ fn j_to_value(jv : JVal) -> @moonpgq.Value {
 }
 
 ///|
+/// Serialises any `&@moonpgq.Graph` to GraphSON 3.0 JSON.
+pub fn to_graphson(g : &@moonpgq.Graph) -> String {
+  let vs : Array[String] = []
+  g
+  .vertices()
+  .each(fn(v) {
+    vs.push(
+      "{\"id\":" +
+      value_to_json(v.id()) +
+      ",\"label\":" +
+      json_escape(v.label()) +
+      ",\"properties\":" +
+      props_to_json(g.vertex_properties(v.id())) +
+      "}",
+    )
+  })
+  let es : Array[String] = []
+  g
+  .edges()
+  .each(fn(e) {
+    es.push(
+      "{\"id\":" +
+      value_to_json(e.id()) +
+      ",\"label\":" +
+      json_escape(e.label()) +
+      ",\"outV\":" +
+      value_to_json(e.out_id()) +
+      ",\"inV\":" +
+      value_to_json(e.in_id()) +
+      ",\"properties\":" +
+      props_to_json(g.edge_properties(e.id())) +
+      "}",
+    )
+  })
+  "{\"@type\":\"tinker:graph\",\"@value\":{\"vertices\":[" +
+  vs.join(",") +
+  "],\"edges\":[" +
+  es.join(",") +
+  "]}}"
+}
+
+///|
 /// Deserialises GraphSON 3.0 JSON into any mutable `&@moonpgq.Graph`.
 pub fn from_graphson(text : StringView, g : &@moonpgq.Graph) -> Bool {
   let root = match parse_json(text.to_owned()) {
@@ -475,110 +397,4 @@ pub fn from_graphson(text : StringView, g : &@moonpgq.Graph) -> Bool {
     _ => ()
   }
   true
-}
-
-///|
-/// Deserialises compact property-graph JSON (`{"nodes": [...], "edges": [...]}`).
-pub fn from_pg_json(text : StringView, g : &@moonpgq.Graph) -> Bool {
-  let root = match parse_json(text.to_owned()) {
-    Some(JObj(entries)) => entries
-    _ => return false
-  }
-  match j_get(root, "nodes") {
-    Some(JArr(vs)) =>
-      for v in vs {
-        match v {
-          JObj(vo) => {
-            let id = j_get(vo, "id").map(j_to_value)
-            let label = match j_get(vo, "labels") {
-              Some(JArr([JStr(s), ..])) => s
-              _ =>
-                match j_get(vo, "label") {
-                  Some(JStr(s)) => s
-                  _ => ""
-                }
-            }
-            let added = g.add_vertex(label, id)
-            match j_get(vo, "properties") {
-              Some(JObj(po)) =>
-                for entry in po {
-                  g.put_property(
-                    @moonpgq.Element::Vertex(added),
-                    entry.0,
-                    j_to_value(entry.1),
-                  )
-                }
-              _ => ()
-            }
-          }
-          _ => ()
-        }
-      }
-    _ => return false
-  }
-  match j_get(root, "edges") {
-    Some(JArr(es)) =>
-      for e in es {
-        match e {
-          JObj(eo) => {
-            let id = j_get(eo, "id").map(j_to_value)
-            let label = match j_get(eo, "labels") {
-              Some(JArr([JStr(s), ..])) => s
-              _ =>
-                match j_get(eo, "label") {
-                  Some(JStr(s)) => s
-                  _ => ""
-                }
-            }
-            let from_v = match j_get(eo, "from") {
-              Some(x) => j_to_value(x)
-              None => continue
-            }
-            let to_v = match j_get(eo, "to") {
-              Some(x) => j_to_value(x)
-              None => continue
-            }
-            let added = g.add_edge(from_v, label, to_v, id)
-            match j_get(eo, "properties") {
-              Some(JObj(po)) =>
-                for entry in po {
-                  g.put_property(
-                    @moonpgq.Element::Edge(added),
-                    entry.0,
-                    j_to_value(entry.1),
-                  )
-                }
-              _ => ()
-            }
-          }
-          _ => ()
-        }
-      }
-    _ => ()
-  }
-  true
-}
-
-///|
-/// Bulk-loads vertex and edge tables into any mutable `&@moonpgq.Graph`.
-/// Vertex tuple: `(id, label, properties)`. Edge tuple: `(src, label, dst, properties)`.
-pub fn load_tables(
-  g : &@moonpgq.Graph,
-  vertices : Array[(@moonpgq.Value, String, Array[(String, @moonpgq.Value)])],
-  edges : Array[
-    (@moonpgq.Value, String, @moonpgq.Value, Array[(String, @moonpgq.Value)]),
-  ],
-) -> Unit {
-  for v in vertices {
-    let added = g.add_vertex(v.1, Some(v.0))
-    for p in v.2 {
-      g.put_property(@moonpgq.Element::Vertex(added), p.0, p.1)
-    }
-  }
-  for e in edges {
-    let added = g.add_edge(e.0, e.1, e.2, None)
-    for p in e.3 {
-      g.put_property(@moonpgq.Element::Edge(added), p.0, p.1)
-    }
-  }
 }

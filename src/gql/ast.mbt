@@ -1,180 +1,109 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
-// Native ISO/IEC 39075 GQL AST for quantified path patterns (QPP) and SHORTEST queries.
 
 ///|
-/// Path-selection mode in ISO GQL `MATCH`.
+/// ISO/IEC 39075:2024 GQL path selection modes.
 #derive(Eq)
 pub(all) enum PathMode {
-  /// Default walk semantics without shortest-path pruning.
-  Walk
-  /// Return one shortest path per endpoint pair.
-  AnyShortest
-  /// Return all shortest paths per endpoint pair.
-  AllShortest
-  /// Return up to `k` shortest paths per endpoint pair.
-  ShortestK(Int32)
+  Walk // Member `Walk` of `PathMode`.
+  AnyShortest // Member `AnyShortest` of `PathMode`.
+  AllShortest // Member `AllShortest` of `PathMode`.
+  ShortestK(Int32) // Member `ShortestK` of `PathMode`.
+  ShortestKGroups(Int32) // Member `ShortestKGroups` of `PathMode`.
 }
 
 ///|
-/// Quantified path pattern `((src)-[rel]->(dst)){min_reps, max_reps}`.
+/// ISO/IEC 39075:2024 GQL path pattern match modes (Clause 16.2).
 #derive(Eq)
-pub(all) struct QuantifiedPath {
-  /// Source vertex variable name.
-  src_var : String
-  /// Destination vertex variable name.
-  dst_var : String
-  /// Optional edge label filter.
-  edge_label : String?
-  /// Minimum quantifier repetition count.
-  min_reps : Int32
-  /// Maximum quantifier repetition count.
-  max_reps : Int32
+pub(all) enum MatchMode {
+  RepeatableElements // Member `RepeatableElements` of `MatchMode`.
+  DifferentEdges // Member `DifferentEdges` of `MatchMode`.
+  Simple // Member `Simple` of `MatchMode`.
+  Acyclic // Member `Acyclic` of `MatchMode`.
 }
 
 ///|
-/// Parsed ISO GQL query envelope.
-pub(all) struct GqlQuery {
-  /// Requested path selection mode.
-  mode : PathMode
-  /// Optional quantified path pattern descriptor.
-  qpp : QuantifiedPath?
-  /// Original query text.
-  raw : String
+/// Quantified path pattern (QPP) descriptor `((src)-[rel]->(dst)){min,max}`.
+#derive(Eq)
+pub(all) struct Qpp {
+  src_var : String // Member `src_var` of `Qpp`.
+  dst_var : String // Member `dst_var` of `Qpp`.
+  rel_var : String? // Member `rel_var` of `Qpp`.
+  rel_label : String? // Member `rel_label` of `Qpp`.
+  min_hops : Int32 // Member `min_hops` of `Qpp`.
+  max_hops : Int32 // Member `max_hops` of `Qpp`.
 }
 
 ///|
-fn eq_ci(a : String, b : String) -> Bool {
-  if a.length() != b.length() {
-    return false
-  }
-  for i = 0; i < a.length(); i = i + 1 {
-    let c1 = a[i]
-    let c2 = b[i]
-    let l1 = if c1 >= 'A' && c1 <= 'Z' { c1.to_int() + 32 } else { c1.to_int() }
-    let l2 = if c2 >= 'A' && c2 <= 'Z' { c2.to_int() + 32 } else { c2.to_int() }
-    if l1 != l2 {
-      return false
-    }
-  }
-  true
+/// Scalar / property expression inside ISO GQL statements.
+pub(all) enum GqlExpr {
+  Lit(@moonpgq.Value) // Member `Lit` of `GqlExpr`.
+  Var(String) // Member `Var` of `GqlExpr`.
+  Prop(GqlExpr, String) // Member `Prop` of `GqlExpr`.
+  Bin(String, GqlExpr, GqlExpr) // Member `Bin` of `GqlExpr`.
+  Not(GqlExpr) // Member `Not` of `GqlExpr`.
+  IsNull(GqlExpr, Bool) // Member `IsNull` of `GqlExpr`.
+  List(Array[GqlExpr]) // Member `List` of `GqlExpr`.
+  Call(String, Array[GqlExpr]) // Member `Call` of `GqlExpr`.
 }
 
 ///|
-/// Parses an ISO GQL query into a native `GqlQuery` AST detecting `PathMode` and `QPP`.
-pub fn parse(text : StringView) -> GqlQuery {
-  let raw = text.to_owned()
-  let toks = tokenize_gql(raw)
-  let mut mode = PathMode::Walk
-  let mut qpp : QuantifiedPath? = None
-  for i = 0; i < toks.length(); i = i + 1 {
-    match toks[i] {
-      Word(w) if eq_ci(w, "any") =>
-        if i + 1 < toks.length() {
-          match toks[i + 1] {
-            Word(w2) if eq_ci(w2, "shortest") => mode = PathMode::AnyShortest
-            _ => ()
-          }
-        }
-      Word(w) if eq_ci(w, "all") =>
-        if i + 1 < toks.length() {
-          match toks[i + 1] {
-            Word(w2) if eq_ci(w2, "shortest") => mode = PathMode::AllShortest
-            _ => ()
-          }
-        }
-      Word(w) if eq_ci(w, "shortest") =>
-        if mode == PathMode::Walk {
-          if i + 1 < toks.length() {
-            match toks[i + 1] {
-              Int(k) => mode = PathMode::ShortestK(k)
-              _ => mode = PathMode::AnyShortest
-            }
-          }
-        }
-      Symbol(")") =>
-        // Detect trailing `{min,max}` quantifier for QPP `((a)-[r]->(b)){m,n}`
-        if i + 1 < toks.length() && toks[i + 1] is Symbol("{") {
-          let mut min_r = 1
-          let mut max_r = 1
-          let mut j = i + 2
-          if j < toks.length() {
-            match toks[j] {
-              Int(m) => {
-                min_r = m
-                max_r = m
-                j += 1
-              }
-              _ => ()
-            }
-          }
-          if j < toks.length() && toks[j] is Symbol(",") {
-            j += 1
-            if j < toks.length() {
-              match toks[j] {
-                Int(mx) => max_r = mx
-                _ => max_r = 8
-              }
-            }
-          }
-          // Extract src_var, optional edge label, dst_var looking backward inside `(...)`.
-          let mut src_v = "a"
-          let mut dst_v = "b"
-          let mut elabel : String? = None
-          let mut p_idx = i - 1
-          while p_idx >= 0 {
-            match toks[p_idx] {
-              Symbol(")") => break
-              _ => p_idx -= 1
-            }
-          }
-          let mut found_open = -1
-          for k = i - 1; k >= 0; k = k - 1 {
-            if toks[k] is Symbol("(") {
-              if k - 1 >= 0 && toks[k - 1] is Symbol("(") {
-                found_open = k
-                break
-              }
-            }
-          }
-          if found_open >= 0 {
-            let vars : Array[String] = []
-            for k = found_open; k < i; k = k + 1 {
-              match toks[k] {
-                Symbol(":") =>
-                  if k + 1 < i {
-                    match toks[k + 1] {
-                      Word(lbl) => elabel = Some(lbl)
-                      _ => ()
-                    }
-                  }
-                Word(w) =>
-                  if k == 0 || !(toks[k - 1] is Symbol(":")) {
-                    vars.push(w)
-                  }
-                _ => ()
-              }
-            }
-            if vars.length() >= 1 {
-              src_v = vars[0]
-            }
-            if vars.length() >= 2 {
-              dst_v = vars[vars.length() - 1]
-            }
-            qpp = Some({
-              src_var: src_v,
-              dst_var: dst_v,
-              edge_label: elabel,
-              min_reps: min_r,
-              max_reps: max_r,
-            })
-            let _ = vars
-          }
-        }
-      Text(s) => ignore(s)
-      End => break
-      _ => ()
-    }
-  }
-  { mode, qpp, raw, }
+/// Projection item `expr [AS alias]`.
+pub(all) struct GqlItem {
+  expr : GqlExpr // Member `expr` of `GqlItem`.
+  alias_name : String // Member `alias_name` of `GqlItem`.
+}
+
+///|
+/// Linear query statement clauses (ISO GQL Clause 13-15).
+pub(all) enum LinearClause {
+  MatchQpp(PathMode, MatchMode, Qpp, GqlExpr?) // Member `MatchQpp` of `LinearClause`.
+  Let(String, GqlExpr) // Member `Let` of `LinearClause`.
+  Filter(GqlExpr) // Member `Filter` of `LinearClause`.
+  For(String, GqlExpr, String?) // Member `For` of `LinearClause`.
+  Return(Array[GqlItem], Array[GqlExpr], Bool) // Member `Return` of `LinearClause`.
+  Yield(Array[String]) // Member `Yield` of `LinearClause`.
+  Next // Member `Next` of `LinearClause`.
+}
+
+///|
+/// Top-level typed GQL statement AST.
+pub(all) struct GqlAst {
+  mode : PathMode // Member `mode` of `GqlAst`.
+  match_mode : MatchMode // Member `match_mode` of `GqlAst`.
+  qpp : Qpp? // Member `qpp` of `GqlAst`.
+  statements : Array[LinearClause] // Member `statements` of `GqlAst`.
+  raw_tokens : Array[String] // Member `raw_tokens` of `GqlAst`.
+}
+
+///|
+/// Method `new` on `GqlAst`.
+pub fn GqlAst::new(
+  mode : PathMode,
+  match_mode : MatchMode,
+  qpp : Qpp?,
+  statements : Array[LinearClause],
+  raw_tokens : Array[String],
+) -> GqlAst {
+  { mode, match_mode, qpp, statements, raw_tokens, }
+}
+
+///|
+/// Method `token_count` on `GqlAst`.
+pub fn GqlAst::token_count(self : GqlAst) -> Int32 {
+  self.raw_tokens.length()
+}
+
+///|
+/// Public fn `parse_ast`.
+pub fn parse_ast(text : StringView) -> GqlAst {
+  let toks = lex_gql(text)
+  let parser = GqlParser::new(toks)
+  parser.parse_program()
+}
+
+///|
+/// Backwards-compatible alias for `parse_ast`.
+pub fn parse(text : StringView) -> GqlAst {
+  parse_ast(text)
 }

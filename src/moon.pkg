@@ -6,4 +6,6 @@
 
 import {
   "moonbitlang/core/double",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
 }

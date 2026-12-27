@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn execute(&@moonpgq.Graph, Query, parameters? : Array[(String, @moonpgq.Value)]) -> Table
+pub fn execute(&@moonpgq.Graph, Query, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
 
 pub fn matches_pattern(&@moonpgq.Graph, StringView, @moonpgq.Value) -> Bool
 
@@ -19,6 +19,8 @@ pub fn resolve_pattern(&@moonpgq.Graph, StringView) -> @moonpgq.Value? raise @mo
 pub fn run(&@moonpgq.Graph, StringView, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
 
 pub fn[I : @moonpgq.ExternalIndex] run_with_index(&@moonpgq.Graph, StringView, I, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
+
+pub fn run_with_limits(&@moonpgq.Graph, StringView, @moonpgq.Limits, parameters? : Array[(String, @moonpgq.Value)]) -> Table raise @moonpgq.Refused
 
 // Errors
 
@@ -36,6 +38,8 @@ pub(all) enum Clause {
   Set(Array[(String, String, Expr)])
   Delete(Array[Expr], Bool)
   Remove(Array[(String, String)])
+  Foreach(String, Expr, Array[Clause])
+  Union(Array[Clause], Bool)
 }
 
 #derive(Eq)
@@ -60,6 +64,9 @@ pub(all) enum Expr {
   Case(Array[(Expr, Expr)], Expr?)
   ListComp(String, Expr, Expr?, Expr?)
   MapProj(Expr, Array[(String, Expr?)])
+  ExistsSub(Array[PatternPart], Expr?)
+  CountSub(Array[PatternPart], Expr?)
+  Reduce(String, Expr, String, Expr, Expr)
   Star
 }
 pub fn Expr::to_text(Self) -> String
@@ -110,6 +117,7 @@ pub struct Session {
   graph : &@moonpgq.Graph
   parameters : Array[(String, @moonpgq.Value)]
   ext_index : &@moonpgq.ExternalIndex?
+  budget : @moonpgq.Budget
 }
 
 pub(all) struct SortItem {

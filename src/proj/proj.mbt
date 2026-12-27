@@ -1,12 +1,12 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
 ///|
-/// A property graph projected into a `moongraph` topology with its vertex ids.
+/// Compact CSR projection of a property graph into `moongraph`.
 pub(all) struct Projection {
-  /// The projected `moongraph` topology.
-  graph : @moongraph.Graph[@moonpgq.Value, String]
-  /// The original vertex id for each projected node index.
-  vertex_ids : Array[@moonpgq.Value]
-  /// Maps a rendered vertex id to its projected node index.
-  id_to_node : Map[String, Int32]
+  csr : @moongraph.Csr[@moonpgq.Value, Double] // Member `csr` of `Projection`.
+  vertex_ids : Array[@moonpgq.Value] // Member `vertex_ids` of `Projection`.
+  id_to_node : Map[String, Int32] // Member `id_to_node` of `Projection`.
 }
 
 ///|
@@ -24,14 +24,15 @@ fn contains_str(arr : Array[String], s : String) -> Bool {
 }
 
 ///|
-/// Project any `&@moonpgq.Graph` into a `moongraph.Graph` topology,
-/// optionally filtering by vertex labels and edge labels.
+/// Projects any `&@moonpgq.Graph` into a compact read-only `@moongraph.Csr`,
+/// optionally filtering by vertex/edge labels and extracting numeric edge weights.
 pub fn project(
   g : &@moonpgq.Graph,
   vertex_labels~ : Array[String] = [],
   edge_labels~ : Array[String] = [],
+  weight_prop~ : String = "",
 ) -> Projection {
-  let mg : @moongraph.Graph[@moonpgq.Value, String] = @moongraph.Graph::new(
+  let mg : @moongraph.Graph[@moonpgq.Value, Double] = @moongraph.Graph::new(
     directed=g.directed(),
   )
   let vertex_ids : Array[@moonpgq.Value] = []
@@ -53,17 +54,22 @@ pub fn project(
       match
         (id_to_node.get(id_key(e.out_id())), id_to_node.get(id_key(e.in_id()))) {
         (Some(u), Some(v)) => {
-          let _ = mg.add_edge(u, v, e.label())
+          let w = if weight_prop != "" {
+            e.property(weight_prop).bind(fn(x) { x.as_double() }).unwrap_or(1.0)
+          } else {
+            1.0
+          }
+          let _ = mg.add_edge(u, v, w)
         }
         _ => ()
       }
     }
   })
-  { graph: mg, vertex_ids, id_to_node, }
+  { csr: @moongraph.Csr::from(mg), vertex_ids, id_to_node, }
 }
 
 ///|
-/// Runs PageRank on the projected graph and returns a score per vertex id.
+/// Runs PageRank on the projected CSR graph via `@moongraph/centrality`.
 pub fn pagerank(
   g : &@moonpgq.Graph,
   vertex_labels~ : Array[String] = [],
@@ -72,92 +78,76 @@ pub fn pagerank(
   iterations~ : Int32 = 50,
 ) -> Array[(@moonpgq.Value, Double)] {
   let proj = project(g, vertex_labels~, edge_labels~)
-  let scores = @centrality.pagerank(proj.graph, damping~, iterations~)
-  let out : Array[(@moonpgq.Value, Double)] = []
-  for i = 0; i < proj.vertex_ids.length(); i = i + 1 {
+  let scores = @centrality.pagerank(proj.csr, damping~, iterations~)
+  Array::makei(proj.vertex_ids.length(), fn(i) {
     let sc = if i < scores.score.length() { scores.score[i] } else { 0.0 }
-    out.push((proj.vertex_ids[i], sc))
-  }
-  out
+    (proj.vertex_ids[i], sc)
+  })
 }
 
 ///|
-/// Finds the shortest path between two vertex ids and returns the visited ids.
+/// Runs exact Brandes betweenness centrality on the projected CSR graph.
+pub fn betweenness(
+  g : &@moonpgq.Graph,
+  vertex_labels~ : Array[String] = [],
+  edge_labels~ : Array[String] = [],
+) -> Array[(@moonpgq.Value, Double)] {
+  let proj = project(g, vertex_labels~, edge_labels~)
+  let scores = @centrality.betweenness_centrality(proj.csr)
+  Array::makei(proj.vertex_ids.length(), fn(i) {
+    let sc = if i < scores.score.length() { scores.score[i] } else { 0.0 }
+    (proj.vertex_ids[i], sc)
+  })
+}
+
+///|
+/// Finds the shortest path (optionally weighted via `weight_prop`) using `@moongraph/path`.
 pub fn shortest_path(
   g : &@moonpgq.Graph,
   from_id : @moonpgq.Value,
   to_id : @moonpgq.Value,
   vertex_labels~ : Array[String] = [],
   edge_labels~ : Array[String] = [],
+  weight_prop~ : String = "",
 ) -> Array[@moonpgq.Value]? {
-  let proj = project(g, vertex_labels~, edge_labels~)
+  let proj = project(g, vertex_labels~, edge_labels~, weight_prop~)
   match
     (proj.id_to_node.get(id_key(from_id)), proj.id_to_node.get(id_key(to_id))) {
     (Some(u), Some(v)) => {
-      let res = @path.shortest(proj.graph, u, v) catch { _ => return None }
-      match res {
-        None => None
-        Some(nodes) =>
-          Some(nodes.map(fn(idx) { proj.vertex_ids[idx.to_int()] }))
+      let res = if weight_prop != "" {
+        @path.shortest(proj.csr, u, v, weight=proj.csr.weights(fn(w) { w })) catch {
+          _ => return None
+        }
+      } else {
+        @path.shortest(proj.csr, u, v) catch {
+          _ => return None
+        }
       }
+      res.map(fn(nodes) { nodes.map(fn(idx) { proj.vertex_ids[idx] }) })
     }
     _ => None
   }
 }
 
 ///|
-/// Weakly Connected Components via Union-Find over the projected graph.
+/// Weakly Connected Components delegated to `@moongraph/component.weak_components`.
 pub fn wcc(
   g : &@moonpgq.Graph,
   vertex_labels~ : Array[String] = [],
   edge_labels~ : Array[String] = [],
 ) -> Array[(@moonpgq.Value, Int32)] {
   let proj = project(g, vertex_labels~, edge_labels~)
-  let n = proj.vertex_ids.length()
-  let parent = Array::makei(n, fn(i) { i })
-  fn find(x : Int32) -> Int32 {
-    let mut r = x
-    while parent[r] != r {
-      r = parent[r]
-    }
-    let mut c = x
-    while parent[c] != r {
-      let nxt = parent[c]
-      parent[c] = r
-      c = nxt
-    }
-    r
+  if proj.vertex_ids.is_empty() {
+    return []
   }
-
-  g
-  .edges()
-  .each(fn(e) {
-    if contains_str(edge_labels, e.label()) {
-      match
-        (
-          proj.id_to_node.get(id_key(e.out_id())),
-          proj.id_to_node.get(id_key(e.in_id())),
-        ) {
-        (Some(u), Some(v)) => {
-          let ru = find(u)
-          let rv = find(v)
-          if ru != rv {
-            if ru < rv {
-              parent[rv] = ru
-            } else {
-              parent[ru] = rv
-            }
-          }
-        }
-        _ => ()
-      }
-    }
+  let comps = @component.weak_components(proj.csr)
+  Array::makei(proj.vertex_ids.length(), fn(i) {
+    (proj.vertex_ids[i], comps.label[i])
   })
-  Array::makei(n, fn(i) { (proj.vertex_ids[i], find(i)) })
 }
 
 ///|
-/// Louvain community detection (phase-1 modularity maximization) on the projected graph.
+/// Louvain community detection delegated to `@moongraph/community.louvain`.
 pub fn louvain(
   g : &@moonpgq.Graph,
   vertex_labels~ : Array[String] = [],
@@ -166,86 +156,58 @@ pub fn louvain(
   max_iter~ : Int32 = 20,
 ) -> Array[(@moonpgq.Value, Int32)] {
   let proj = project(g, vertex_labels~, edge_labels~)
-  let n = proj.vertex_ids.length()
-  if n == 0 {
+  if proj.vertex_ids.is_empty() {
     return []
   }
-  let adj : Array[Array[Int32]] = Array::makei(n, fn(_) { [] })
-  let mut two_m = 0.0
-  g
-  .edges()
-  .each(fn(e) {
-    if contains_str(edge_labels, e.label()) {
-      match
-        (
-          proj.id_to_node.get(id_key(e.out_id())),
-          proj.id_to_node.get(id_key(e.in_id())),
-        ) {
-        (Some(u), Some(v)) => {
-          adj[u].push(v)
-          if u != v {
-            adj[v].push(u)
-          }
-          two_m += 2.0
-        }
-        _ => ()
-      }
-    }
+  let part = @community.louvain(proj.csr, resolution~, rounds=max_iter)
+  Array::makei(proj.vertex_ids.length(), fn(i) {
+    (proj.vertex_ids[i], part.label[i])
   })
-  let comm = Array::makei(n, fn(i) { i })
-  if two_m <= 0.0 {
-    return Array::makei(n, fn(i) { (proj.vertex_ids[i], comm[i]) })
+}
+
+///|
+/// Leiden community detection delegated to `@moongraph/community.leiden`.
+pub fn leiden(
+  g : &@moonpgq.Graph,
+  vertex_labels~ : Array[String] = [],
+  edge_labels~ : Array[String] = [],
+  resolution~ : Double = 1.0,
+  rounds~ : Int32 = 20,
+) -> Array[(@moonpgq.Value, Int32)] {
+  let proj = project(g, vertex_labels~, edge_labels~)
+  if proj.vertex_ids.is_empty() {
+    return []
   }
-  let deg = Array::makei(n, fn(i) { adj[i].length().to_double() })
-  let tot = deg.copy()
-  for _it = 0; _it < max_iter; _it = _it + 1 {
-    let mut moved = false
-    for u = 0; u < n; u = u + 1 {
-      let cu = comm[u]
-      let ku = deg[u]
-      tot[cu] -= ku
-      let weights : Map[Int32, Double] = Map([])
-      for v in adj[u] {
-        let cv = comm[v]
-        weights[cv] = weights.get(cv).unwrap_or(0.0) + 1.0
-      }
-      let mut best_c = cu
-      let mut best_gain = 0.0
-      weights.each(fn(c, k_in) {
-        let gain = k_in - resolution * ku * tot[c] / two_m
-        if gain > best_gain + 1.0e-12 ||
-          ((gain - best_gain).abs() <= 1.0e-12 && c < best_c) {
-          best_gain = gain
-          best_c = c
-        }
-      })
-      comm[u] = best_c
-      tot[best_c] += ku
-      if best_c != cu {
-        moved = true
-      }
-    }
-    if !moved {
-      break
-    }
+  let part = @community.leiden(proj.csr, resolution~, rounds~)
+  Array::makei(proj.vertex_ids.length(), fn(i) {
+    (proj.vertex_ids[i], part.label[i])
+  })
+}
+
+///|
+/// Returns the vertex ids belonging to the `k`-core via `@moongraph/struct.k_core`.
+pub fn k_core(
+  g : &@moonpgq.Graph,
+  k : Int32,
+  vertex_labels~ : Array[String] = [],
+  edge_labels~ : Array[String] = [],
+) -> Array[@moonpgq.Value] {
+  let proj = project(g, vertex_labels~, edge_labels~)
+  if proj.vertex_ids.is_empty() {
+    return []
   }
-  Array::makei(n, fn(i) { (proj.vertex_ids[i], comm[i]) })
+  @gstruct.k_core(proj.csr, k).map(fn(idx) { proj.vertex_ids[idx] })
 }
 
 ///|
 /// Heterogeneous edge-index table `(src_label, edge_label, dst_label)` for GNN ingestion.
 #derive(Eq)
 pub(all) struct HeteroEdgeTable {
-  /// Source vertex label.
-  src_label : String
-  /// Edge relationship label.
-  edge_label : String
-  /// Destination vertex label.
-  dst_label : String
-  /// Local source vertex indices per edge.
-  src_idx : Array[Int32]
-  /// Local destination vertex indices per edge.
-  dst_idx : Array[Int32]
+  src_label : String // Member `src_label` of `HeteroEdgeTable`.
+  edge_label : String // Member `edge_label` of `HeteroEdgeTable`.
+  dst_label : String // Member `dst_label` of `HeteroEdgeTable`.
+  src_idx : Array[Int32] // Member `src_idx` of `HeteroEdgeTable`.
+  dst_idx : Array[Int32] // Member `dst_idx` of `HeteroEdgeTable`.
 }
 
 ///|

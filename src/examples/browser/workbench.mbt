@@ -433,6 +433,17 @@ fn clause_text(clause : @cypher.Clause) -> String {
       exprs.map(fn(expr) { expr.to_text() }).join(", ")
     Remove(removes) =>
       "REMOVE " + removes.map(fn(item) { item.0 + "." + item.1 }).join(", ")
+    Foreach(v, src, body) =>
+      "FOREACH (" +
+      v +
+      " IN " +
+      src.to_text() +
+      " | " +
+      body.map(clause_text).join(" ") +
+      ")"
+    Union(rhs, all) =>
+      (if all { "UNION ALL " } else { "UNION " }) +
+      rhs.map(clause_text).join(" ")
   }
 }
 

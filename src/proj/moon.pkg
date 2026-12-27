@@ -2,7 +2,10 @@ import {
   "moonbitstack/moonpgq",
   "moonbitstack/moongraph",
   "moonbitstack/moongraph/centrality",
+  "moonbitstack/moongraph/community",
+  "moonbitstack/moongraph/component",
   "moonbitstack/moongraph/path",
+  "moonbitstack/moongraph/struct" @gstruct,
 }
 
 import {

@@ -1,10 +1,19 @@
 // Generated file, DON'T EDIT IT
 package "moonbitstack/moonpgq"
 
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
+}
+
 // Values
+pub fn collect_stats(&Graph) -> GraphStats
+
 pub fn compare_text(String, String) -> Int32
 
 pub fn element_of(Value) -> Element?
+
+pub fn estimate_anchor_cost(GraphStats, PatternAnchor) -> Int32
 
 pub fn estimate_label_card(&Graph, String) -> Int32
 
@@ -12,11 +21,37 @@ pub fn find_property(Array[(String, Array[Value])], String) -> Array[Value]?
 
 pub fn format_double(Double) -> String
 
+pub fn has_triangle_cycle(Array[(String, String)]) -> Bool
+
 pub fn id_of(Value) -> Value?
+
+pub fn leapfrog_intersect(Array[Array[Int32]], budget? : Budget) -> Array[Int32] raise Refused
+
+pub fn leapfrog_triangles(&Graph, edge_label? : String, budget? : Budget) -> Array[(Value, Value, Value)] raise Refused
+
+pub fn merge_bulk(Array[Traverser]) -> Array[Traverser]
+
+pub fn opt_early_limit(Array[Step]) -> Array[Step]
+
+pub fn opt_filter_ranking(Array[Step]) -> Array[Step]
+
+pub fn opt_identity_removal(Array[Step]) -> Array[Step]
+
+pub fn opt_incident_to_adjacent(Array[Step]) -> Array[Step]
+
+pub fn opt_index_lookup(Array[Step]) -> Array[Step]
+
+pub fn optimize(Traversal) -> Traversal
 
 pub fn plan_label_scan(&Graph, String?, uses_external_index? : Bool) -> QueryPlan
 
+pub fn plan_multi_pattern(&Graph, Array[PatternAnchor], Array[(String, String)]) -> PlanNode
+
 pub fn run(&Graph, Traversal) -> Outcome raise Refused
+
+pub fn run_with_config(&Graph, Traversal, PgqConfig) -> Outcome raise Refused
+
+pub fn run_with_limits(&Graph, Traversal, Limits) -> Outcome raise Refused
 
 pub fn values_of(&Graph, Traversal) -> Array[Value] raise Refused
 
@@ -28,11 +63,29 @@ pub(all) suberror Refused {
   Unsupported(String, String)
   Mismatch(String, String, String)
   NotWritable(String)
+  Exceeded(String, Int64, Int64)
 }
+pub fn Refused::error_class(Self) -> @moonward.ErrorClass
 pub fn Refused::to_text(Self) -> String
 pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
+pub struct Budget {
+  limits : Limits
+  mut steps : Int64
+  mut rows : Int64
+  mut depth : Int32
+}
+pub fn Budget::check_hops(Self, Int32) -> Unit raise Refused
+pub fn Budget::check_rows(Self, Int64) -> Unit raise Refused
+pub fn Budget::check_traversers(Self, Int64) -> Unit raise Refused
+pub fn Budget::enter_subquery(Self) -> Unit raise Refused
+pub fn Budget::leave_subquery(Self) -> Unit
+pub fn Budget::new(limits? : Limits) -> Self
+pub fn Budget::steps(Self) -> Int64
+pub fn Budget::tick(Self, delta? : Int64) -> Unit raise Refused
+
 pub(all) struct By {
   key : String?
   traversal : Traversal?
@@ -80,6 +133,7 @@ pub struct Ctx {
   graph : &Graph
   effects : Array[(String, Array[Value])]
   mut sack : Value
+  budget : Budget
 }
 
 #derive(Eq)
@@ -124,9 +178,53 @@ pub fn Element::property(Self, String) -> Value?
 pub fn Element::to_text(Self) -> String
 pub fn Element::to_value(Self) -> Value
 
+pub struct GraphStats {
+  total_vertices : Int32
+  total_edges : Int32
+  label_counts : Map[String, Int32]
+  edge_counts : Map[String, Int32]
+  out_degree_sum : Map[String, Int64]
+}
+pub fn GraphStats::avg_fanout(Self, String) -> Double
+pub fn GraphStats::edge_card(Self, String) -> Int32
+pub fn GraphStats::label_card(Self, String) -> Int32
+
 pub(all) struct Has {
   key : String
   predicate : Predicate
+}
+
+pub struct LeapfrogJoin {
+  iters : Array[TrieIter]
+  mut p : Int32
+  mut at_end : Bool
+  mut steps : Int64
+}
+pub fn LeapfrogJoin::done(Self) -> Bool
+pub fn LeapfrogJoin::key(Self) -> Int32
+pub fn LeapfrogJoin::new(Array[TrieIter]) -> Self
+pub fn LeapfrogJoin::next(Self) -> Unit
+pub fn LeapfrogJoin::steps(Self) -> Int64
+
+#derive(Eq)
+pub(all) struct Limits {
+  max_steps : Int64
+  max_rows : Int64
+  max_hops : Int32
+  max_traversers : Int64
+  max_subquery_depth : Int32
+}
+pub fn Limits::default() -> Self
+pub fn Limits::new(max_steps? : Int64, max_rows? : Int64, max_hops? : Int32, max_traversers? : Int64, max_subquery_depth? : Int32) -> Self
+pub fn Limits::resolve(base? : Self, max_steps? : Int64, max_rows? : Int64, max_hops? : Int32, max_traversers? : Int64, max_subquery_depth? : Int32, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for Limits
+
+pub(all) enum OptStrategy {
+  IdentityRemoval
+  FilterRanking
+  IncidentToAdjacent
+  IndexLookup
+  EarlyLimit
 }
 
 pub(all) enum OptionKey {
@@ -157,6 +255,37 @@ pub fn Path::objects(Self) -> Array[Value]
 pub fn Path::size(Self) -> Int32
 pub fn Path::to_text(Self) -> String
 pub impl Show for Path
+
+#derive(Eq)
+pub(all) struct PatternAnchor {
+  variable : String
+  label : String?
+  has_eq_filter : Bool
+  has_range_filter : Bool
+  uses_external_index : Bool
+}
+
+#derive(Eq)
+pub(all) struct PgqConfig {
+  limits : Limits
+  optimize : Bool
+  bulk : Bool
+  wcoj : Bool
+}
+pub fn PgqConfig::default() -> Self
+pub fn PgqConfig::resolve(config? : Self, limits? : Limits, optimize? : Bool, bulk? : Bool, wcoj? : Bool, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for PgqConfig
+
+#derive(Eq)
+pub(all) struct PlanNode {
+  op : String
+  detail : String
+  estimated_rows : Int32
+  actual_rows : Int32
+  children : Array[PlanNode]
+}
+pub fn PlanNode::format(Self, indent? : Int32) -> String
+pub fn PlanNode::leaf(String, String, Int32, actual_rows? : Int32) -> Self
 
 #derive(Eq)
 pub(all) enum Pop {
@@ -338,8 +467,21 @@ pub(all) struct Traverser {
   path : Array[Value]
   labels : Array[(String, Int32, Value)]
   loops : Int32
+  bulk : Int64
 }
+pub fn Traverser::bulk(Self) -> Int64
 pub fn Traverser::value(Self) -> Value
+
+pub struct TrieIter {
+  items : Array[Int32]
+  mut pos : Int32
+}
+pub fn TrieIter::at_end(Self) -> Bool
+pub fn TrieIter::from_sorted(Array[Int32]) -> Self
+pub fn TrieIter::from_unsorted(Array[Int32]) -> Self
+pub fn TrieIter::key(Self) -> Int32
+pub fn TrieIter::next(Self) -> Unit
+pub fn TrieIter::seek(Self, Int32) -> Unit
 
 pub(all) enum Value {
   Nil
@@ -401,6 +543,8 @@ pub(open) trait Executor {
 
 pub(open) trait ExternalIndex {
   fn search(Self, String, Array[Double], Int32) -> Array[(Value, Double)]
+  fn search_text(Self, String, String, Int32) -> Array[(Value, Double)] = _
+  fn search_range(Self, String, String, Value, Value) -> Array[Value] = _
 }
 
 pub(open) trait Graph {

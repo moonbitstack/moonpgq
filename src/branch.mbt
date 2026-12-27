@@ -38,8 +38,11 @@ fn step_repeat(
     }
     while !frontier.is_empty() && round.to_int64() < limit {
       round = round + 1
+      ctx.budget.check_hops(round)
+      ctx.budget.tick()
       let next : Array[Traverser] = []
       for traverser in frontier {
+        ctx.budget.tick()
         let stopping = match repeat.until {
           Some(until) =>
             if repeat.until_first {
@@ -59,14 +62,10 @@ fn step_repeat(
             path: produced.path,
             labels: produced.labels,
             loops: round,
+            bulk: produced.bulk,
           }
           let emits = match repeat.emit {
-            Some(emit) =>
-              if repeat.emit_first {
-                !run_on(ctx, emit, stepped).is_empty()
-              } else {
-                !run_on(ctx, emit, stepped).is_empty()
-              }
+            Some(emit) => !run_on(ctx, emit, stepped).is_empty()
             None => false
           }
           if emits {
@@ -91,9 +90,12 @@ fn step_repeat(
           }
         }
       }
+      ctx.budget.check_traversers(next.length().to_int64())
       if next.length() > MAX_FRONTIER {
-        raise Refused::Unsupported(
-          "repeat()", "the frontier grew past the limit",
+        raise Refused::Exceeded(
+          "traversers",
+          next.length().to_int64(),
+          MAX_FRONTIER.to_int64(),
         )
       }
       frontier = next

@@ -20,6 +20,9 @@ pub(all) suberror Refused {
   ///
   /// A write against a store that does not accept writes.
   NotWritable(String)
+  ///
+  /// A query execution exceeded a configured resource limit.
+  Exceeded(String, Int64, Int64)
 }
 
 ///|
@@ -32,10 +35,34 @@ pub fn Refused::to_text(self : Refused) -> String {
     Mismatch(step, got, want) =>
       step + " cannot take " + got + ", wants " + want
     NotWritable(step) => step + " writes, but the store is read-only"
+    Exceeded(metric, used, limit) =>
+      "limit exceeded on " +
+      metric +
+      ": " +
+      used.to_string() +
+      " > " +
+      limit.to_string()
   }
 }
 
 ///|
 pub impl Show for Refused with fn to_string(self) {
   self.to_text()
+}
+
+///|
+/// Method `error_class` on `Refused`.
+pub fn Refused::error_class(self : Refused) -> @moonward.ErrorClass {
+  match self {
+    Exceeded(_, _, _) => @moonward.ErrorClass::Exceeded
+    Malformed(_, _, _)
+    | Unsupported(_, _)
+    | Mismatch(_, _, _)
+    | NotWritable(_) => @moonward.ErrorClass::Refused
+  }
+}
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  self.error_class()
 }

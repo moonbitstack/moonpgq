@@ -254,3 +254,92 @@ fn node_fits_node(node : NodePattern, vertex : @pgq.Vertex) -> Bool {
   }
   true
 }
+
+///|
+fn parse_with(lexer : Lexer) -> Clause raise @pgq.Refused {
+  let distinct = lexer.eat_word("distinct")
+  let items = parse_items(lexer)
+  let sort = parse_sort(lexer)
+  let skip = parse_skip(lexer)
+  let limit = parse_limit(lexer)
+  let filter = if lexer.eat_word("where") {
+    Some(parse_expr(lexer))
+  } else {
+    None
+  }
+  Clause::With(items, distinct, sort, skip, limit, filter)
+}
+
+///|
+fn parse_return(lexer : Lexer) -> Clause raise @pgq.Refused {
+  let distinct = lexer.eat_word("distinct")
+  let items = parse_items(lexer)
+  let sort = parse_sort(lexer)
+  let skip = parse_skip(lexer)
+  let limit = parse_limit(lexer)
+  Clause::Return(items, distinct, sort, skip, limit)
+}
+
+///|
+fn parse_sort(lexer : Lexer) -> Array[SortItem] raise @pgq.Refused {
+  let items : Array[SortItem] = []
+  if !lexer.eat_word("order") {
+    return items
+  }
+  lexer.expect_word("by")
+  while true {
+    let expr = parse_expr(lexer)
+    let mut descending = false
+    if lexer.eat_word("desc") || lexer.eat_word("descending") {
+      descending = true
+    } else {
+      lexer.eat_word("asc") |> ignore
+      lexer.eat_word("ascending") |> ignore
+    }
+    items.push({ expr, descending, })
+    if !lexer.eat_symbol(",") {
+      break
+    }
+  }
+  items
+}
+
+///|
+fn parse_skip(lexer : Lexer) -> Expr? raise @pgq.Refused {
+  if lexer.eat_word("skip") {
+    Some(parse_expr(lexer))
+  } else {
+    None
+  }
+}
+
+///|
+fn parse_limit(lexer : Lexer) -> Expr? raise @pgq.Refused {
+  if lexer.eat_word("limit") {
+    Some(parse_expr(lexer))
+  } else {
+    None
+  }
+}
+
+///|
+fn parse_items(lexer : Lexer) -> Array[Item] raise @pgq.Refused {
+  let items : Array[Item] = []
+  while true {
+    if lexer.eat_symbol("*") {
+      items.push({ expr: Expr::Star, name: "*", })
+    } else {
+      let expr = parse_expr(lexer)
+      let item_name = if lexer.eat_word("as") {
+        lexer.take_word("an alias")
+      } else {
+        expr.to_text()
+      }
+      items.push({ expr, name: item_name, })
+    }
+    if !lexer.eat_symbol(",") {
+      break
+    }
+  }
+  items
+}

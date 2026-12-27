@@ -7,6 +7,9 @@ import {
 }
 
 // Values
+pub fn begin_tx(Store) -> Tx
+
+pub fn[T] with_tx(Store, (Tx) -> T raise @moonpgq.Refused) -> T raise @moonpgq.Refused
 
 // Errors
 
@@ -19,6 +22,8 @@ pub(all) struct EdgeRecord {
   properties : Array[(String, Array[@moonpgq.Value])]
 }
 
+type Indexes
+
 pub struct Store {
   graph : @moongraph.Graph[Int32, Int32]
   uid : UInt64
@@ -26,6 +31,7 @@ pub struct Store {
   edges : Array[EdgeRecord?]
   vertex_slots : Map[String, Int32]
   edge_slots : Map[String, Int32]
+  indexes : Indexes
   mut slot_to_dense : Array[Int32?]
   mut next_vertex_id : Int64
   mut next_edge_id : Int64
@@ -60,9 +66,44 @@ pub fn Store::vertex(Self, @moonpgq.Value) -> @moonpgq.Vertex?
 pub fn Store::vertex_count(Self) -> Int32
 pub fn Store::vertex_properties(Self, @moonpgq.Value) -> Array[(String, Array[@moonpgq.Value])]
 pub fn Store::vertices(Self) -> Iter[@moonpgq.Vertex]
+pub fn Store::vertices_in_range(Self, String, @moonpgq.Value, @moonpgq.Value) -> Iter[@moonpgq.Vertex]
 pub fn Store::vertices_with_label(Self, String) -> Iter[@moonpgq.Vertex]
 pub fn Store::vertices_with_property(Self, String, @moonpgq.Value) -> Iter[@moonpgq.Vertex]
 pub impl @moonpgq.Graph for Store
+
+pub struct Tx {
+  store : Store
+  undo : Array[UndoOp]
+  mut active : Bool
+}
+pub fn Tx::add_edge(Self, @moonpgq.Value, String, @moonpgq.Value, @moonpgq.Value?) -> @moonpgq.Edge
+pub fn Tx::add_vertex(Self, String, @moonpgq.Value?) -> @moonpgq.Vertex
+pub fn Tx::append_property(Self, @moonpgq.Element, String, @moonpgq.Value) -> Unit
+pub fn Tx::clear(Self) -> Unit
+pub fn Tx::commit(Self) -> Unit
+pub fn Tx::directed(Self) -> Bool
+pub fn Tx::drop_edge(Self, @moonpgq.Value) -> Unit
+pub fn Tx::drop_property(Self, @moonpgq.Element, String) -> Unit
+pub fn Tx::drop_vertex(Self, @moonpgq.Value) -> Unit
+pub fn Tx::edge(Self, @moonpgq.Value) -> @moonpgq.Edge?
+pub fn Tx::edge_count(Self) -> Int32
+pub fn Tx::edge_properties(Self, @moonpgq.Value) -> Array[(String, Array[@moonpgq.Value])]
+pub fn Tx::edges(Self) -> Iter[@moonpgq.Edge]
+pub fn Tx::in_edges(Self, @moonpgq.Value, Array[String]) -> Iter[@moonpgq.Edge]
+pub fn Tx::out_edges(Self, @moonpgq.Value, Array[String]) -> Iter[@moonpgq.Edge]
+pub fn Tx::put_property(Self, @moonpgq.Element, String, @moonpgq.Value) -> Unit
+pub fn Tx::put_property_cardinality(Self, @moonpgq.Element, String, @moonpgq.Value, @moonpgq.Cardinality) -> Unit
+pub fn Tx::rollback(Self) -> Unit
+pub fn Tx::uid(Self) -> UInt64
+pub fn Tx::vertex(Self, @moonpgq.Value) -> @moonpgq.Vertex?
+pub fn Tx::vertex_count(Self) -> Int32
+pub fn Tx::vertex_properties(Self, @moonpgq.Value) -> Array[(String, Array[@moonpgq.Value])]
+pub fn Tx::vertices(Self) -> Iter[@moonpgq.Vertex]
+pub fn Tx::vertices_with_label(Self, String) -> Iter[@moonpgq.Vertex]
+pub fn Tx::vertices_with_property(Self, String, @moonpgq.Value) -> Iter[@moonpgq.Vertex]
+pub impl @moonpgq.Graph for Tx
+
+type UndoOp
 
 pub(all) struct VertexRecord {
   id : @moonpgq.Value

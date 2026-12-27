@@ -6,11 +6,63 @@ import {
 }
 
 // Values
+pub fn between(@moonpgq.Value, @moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn both(labels? : Array[String]) -> @moonpgq.Traversal
+
+pub fn containing(String) -> @moonpgq.Predicate
+
+pub fn count(scope? : @moonpgq.Scope) -> @moonpgq.Traversal
+
+pub fn ending_with(String) -> @moonpgq.Predicate
+
+pub fn eq(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn fold(scope? : @moonpgq.Scope) -> @moonpgq.Traversal
+
+pub fn gt(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn gte(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn has(String, @moonpgq.Predicate) -> @moonpgq.Traversal
+
+pub fn has_label(Array[String]) -> @moonpgq.Traversal
+
+pub fn in_(labels? : Array[String]) -> @moonpgq.Traversal
+
+pub fn inside(@moonpgq.Value, @moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn limit(Int64, scope? : @moonpgq.Scope) -> @moonpgq.Traversal
+
+pub fn lt(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn lte(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn neq(@moonpgq.Value) -> @moonpgq.Predicate
+
+pub fn out(labels? : Array[String]) -> @moonpgq.Traversal
+
+pub fn outside(@moonpgq.Value, @moonpgq.Value) -> @moonpgq.Predicate
+
 pub fn parse(StringView, bindings? : Array[(String, @moonpgq.Value)]) -> @moonpgq.Traversal raise @moonpgq.Refused
 
 pub fn plan(StringView, bindings? : Array[(String, @moonpgq.Value)]) -> @moonpgq.Traversal raise @moonpgq.Refused
 
 pub fn run(&@moonpgq.Graph, StringView, bindings? : Array[(String, @moonpgq.Value)]) -> Array[@moonpgq.Value] raise @moonpgq.Refused
+
+pub fn run_with_limits(&@moonpgq.Graph, StringView, @moonpgq.Limits, bindings? : Array[(String, @moonpgq.Value)]) -> Array[@moonpgq.Value] raise @moonpgq.Refused
+
+pub fn select(Array[String], pop? : @moonpgq.Pop) -> @moonpgq.Traversal
+
+pub fn starting_with(String) -> @moonpgq.Predicate
+
+pub fn v(ids? : Array[@moonpgq.Value]) -> @moonpgq.Traversal
+
+pub fn values(Array[String]) -> @moonpgq.Traversal
+
+pub fn within(Array[@moonpgq.Value]) -> @moonpgq.Predicate
+
+pub fn without(Array[@moonpgq.Value]) -> @moonpgq.Predicate
 
 // Errors
 
